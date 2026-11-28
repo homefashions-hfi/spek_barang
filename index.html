@@ -208,10 +208,15 @@
         background-color: #f8fafc; 
         position: relative; 
         padding: 6px; 
+        overflow: hidden;
     }
+
+    /* Gunakan width/height auto + max-width/max-height agar tidak stretch saat di-render html2canvas */
     .image-preview { 
-        width: 100%; 
-        height: 100%; 
+        width: auto; 
+        height: auto; 
+        max-width: 100%; 
+        max-height: 100%; 
         object-fit: contain; 
         border-radius: 4px; 
         display: none; 
@@ -268,7 +273,7 @@
         background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px), linear-gradient(to bottom, #f1f5f9 1px, transparent 1px); 
     }
     .drawing-preview-wrapper { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; transition: transform 0.2s ease; }
-    .drawing-preview { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+    .drawing-preview { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
 
     .drawing-controls { 
         position: absolute; 
@@ -334,14 +339,35 @@
 
     .photo-card { border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; background-color: #ffffff; position: relative; }
     .photo-card:last-child { border-right: none; }
-    .photo-card-img-container { height: 115px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #fafafa; border-bottom: 1px solid #e2e8f0; padding: 4px; }
+    .photo-card-img-container { height: 115px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #fafafa; border-bottom: 1px solid #e2e8f0; padding: 4px; overflow: hidden; }
     .stacking-card { flex: 1; min-height: 0; }
     .photo-card-img-container.tall { height: 100%; flex: 1; min-height: 0; }
     .photo-card-desc { padding: 4px; display: flex; align-items: center; background: #ffffff; flex-shrink: 0; }
     .photo-card-desc input { width: 100%; border: none; outline: none; font-size: 9.5px; color: var(--text-main); background: transparent; padding: 2px 4px; }
 
     .hidden-input { display: none; }
-    .exporting-pdf .upload-controls, .exporting-pdf .drawing-controls { display: none !important; }
+
+    /* Styling khusus saat proses Download PDF agar sama persis dengan hasil cetak */
+    .exporting-pdf .upload-controls, 
+    .exporting-pdf .drawing-controls { 
+        display: none !important; 
+    }
+    .exporting-pdf #pdf-wrapper {
+        gap: 0 !important;
+        width: 210mm !important;
+    }
+    .exporting-pdf .document-container {
+        width: 210mm !important;
+        height: 296.8mm !important;
+        padding: 2mm !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    .exporting-pdf .document-inner {
+        border: 1.5px solid #000000 !important;
+    }
 
     .saved-data-container { 
         width: 100%; 
@@ -749,7 +775,6 @@
     </div>
 
     <script>
-        // Inisialisasi IndexedDB (Database Lokal Komputer Berkapasitas Besar)
         let db;
         const dbName = "SaeHomeMasterDB";
         const storeName = "samples";
@@ -904,7 +929,13 @@
             
             btnPdf.innerText = '⏳ Mengunduh PDF...';
             btnPdf.disabled = true;
+
+            const currentScrollY = window.scrollY;
+            window.scrollTo(0, 0);
+
             document.body.classList.add('exporting-pdf');
+
+            await new Promise(resolve => setTimeout(resolve, 150));
 
             const kodeBuyer = document.getElementById('input-kode-buyer').value.trim();
             const namaBarang = document.getElementById('input-nama-barang').value.trim();
@@ -914,8 +945,15 @@
                 margin: 0,
                 filename: filename,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, logging: false },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                html2canvas: { 
+                    scale: 2, 
+                    useCORS: true, 
+                    logging: false,
+                    scrollY: 0,
+                    windowWidth: document.documentElement.scrollWidth
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
             };
 
             try {
@@ -926,6 +964,7 @@
                 showToast('Gagal memproses file PDF', true);
             } finally {
                 document.body.classList.remove('exporting-pdf');
+                window.scrollTo(0, currentScrollY);
                 btnPdf.innerText = '📥 Download PDF';
                 btnPdf.disabled = false;
             }
