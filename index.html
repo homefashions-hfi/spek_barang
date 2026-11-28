@@ -211,7 +211,6 @@
         overflow: hidden;
     }
 
-    /* Gunakan width/height auto + max-width/max-height agar tidak stretch saat di-render html2canvas */
     .image-preview { 
         width: auto; 
         height: auto; 
@@ -368,6 +367,11 @@
     .exporting-pdf .document-inner {
         border: 1.5px solid #000000 !important;
     }
+    /* Sembunyikan teks placeholder (seperti "Nama", "...", "Keterangan...") saat Download PDF */
+    .exporting-pdf input::placeholder {
+        color: transparent !important;
+        opacity: 0 !important;
+    }
 
     .saved-data-container { 
         width: 100%; 
@@ -411,6 +415,8 @@
         .document-container { width: 206mm !important; height: 293mm !important; margin: 2mm auto !important; padding: 0 !important; border: none !important; box-shadow: none !important; page-break-after: always !important; }
         .document-inner { border: 1.5px solid #000000 !important; }
         input { border: none !important; background: transparent !important; }
+        /* Sembunyikan teks placeholder (seperti "Nama", "...", "Keterangan...") saat Cetak */
+        input::placeholder { color: transparent !important; opacity: 0 !important; }
     }
 </style>
 </head>
@@ -937,9 +943,12 @@
 
             await new Promise(resolve => setTimeout(resolve, 150));
 
-            const kodeBuyer = document.getElementById('input-kode-buyer').value.trim();
-            const namaBarang = document.getElementById('input-nama-barang').value.trim();
-            let filename = `Master_Spek_${namaBarang || 'Sampel'}_${kodeBuyer || 'Spek'}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const kodeBarang = document.getElementById('input-kode-barang').value.trim() || 'TanpaKode';
+            const namaBarang = document.getElementById('input-nama-barang').value.trim() || 'Sampel';
+            const now = new Date();
+            const tglUnduh = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+            let filename = `${kodeBarang}_${namaBarang}_${tglUnduh}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
 
             const opt = {
                 margin: 0,
@@ -958,7 +967,7 @@
 
             try {
                 await html2pdf().set(opt).from(element).save();
-                showToast('File PDF berhasil dibuat dan diunduh!');
+                showToast(`PDF (${filename}) berhasil diunduh!`);
             } catch (err) {
                 console.error('Error generating PDF:', err);
                 showToast('Gagal memproses file PDF', true);
