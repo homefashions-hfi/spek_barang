@@ -939,6 +939,14 @@
             const currentScrollY = window.scrollY;
             window.scrollTo(0, 0);
 
+            // Simpan semua placeholder lalu kosongkan sementara agar tidak ikut ter-render di PDF
+            const inputsWithPlaceholder = Array.from(element.querySelectorAll('input[placeholder]'));
+            const savedPlaceholders = inputsWithPlaceholder.map(el => ({
+                el,
+                placeholder: el.getAttribute('placeholder')
+            }));
+            savedPlaceholders.forEach(item => item.el.setAttribute('placeholder', ''));
+
             document.body.classList.add('exporting-pdf');
 
             await new Promise(resolve => setTimeout(resolve, 150));
@@ -972,6 +980,8 @@
                 console.error('Error generating PDF:', err);
                 showToast('Gagal memproses file PDF', true);
             } finally {
+                // Kembalikan placeholder seperti semula di layar aplikasi
+                savedPlaceholders.forEach(item => item.el.setAttribute('placeholder', item.placeholder));
                 document.body.classList.remove('exporting-pdf');
                 window.scrollTo(0, currentScrollY);
                 btnPdf.innerText = '📥 Download PDF';
