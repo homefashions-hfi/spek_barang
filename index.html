@@ -15,19 +15,20 @@
         --sidebar-bg-top: #f3f1e6;
         --sidebar-bg-bottom: #e2ebd3;
         
-        --brown-dark: #3e2b14;
-        --brown-hover: #2c1e0d;
+        --brown-dark: #38230c;
+        --brown-hover: #261707;
         --brown-soft: #5c4326;
         --olive-green: #6b8e23;
         
         --card-surface: rgba(255, 255, 255, 0.72);
         --card-solid: #ffffff;
         --border-warm: #e4decb;
-        --border-dark-hairline: 1px solid #2b2115;
+        --border-grid: #d8d1c2;
+        --border-dark-hairline: 1.2px solid #2b2115;
         
         --text-main: #2b2115;
-        --text-muted: #786d5f;
-        --text-light: #a39887;
+        --text-muted: #6e6355;
+        --text-light: #9d9180;
         
         --accent-red: #dc2626;
         --accent-green: #15803d;
@@ -214,7 +215,7 @@
         flex-wrap: wrap;
     }
 
-    /* PILL BUTTONS (REFERENSI STYLE) */
+    /* PILL BUTTONS */
     .pill-btn {
         display: inline-flex;
         align-items: center;
@@ -246,14 +247,6 @@
     .pill-btn-brown:hover {
         background-color: var(--brown-hover);
         color: #ffffff;
-    }
-    .pill-btn-olive {
-        background-color: #4d6619;
-        color: #ffffff;
-        border-color: #4d6619;
-    }
-    .pill-btn-olive:hover {
-        background-color: #3d5213;
     }
 
     /* PAGE HEADER & SUB-TABS */
@@ -300,7 +293,7 @@
         margin-bottom: 18px;
     }
 
-    /* ACTION BANNER CARD (MIRIP "+ Tambah jenis rotan") */
+    /* ACTION BANNER CARD */
     .quick-action-banner {
         background: var(--card-surface);
         backdrop-filter: blur(12px);
@@ -365,7 +358,7 @@
         flex-direction: column;
         box-sizing: border-box;
         box-shadow: 0 16px 40px rgba(62, 43, 20, 0.08);
-        padding: 2mm;
+        padding: 3mm;
         page-break-after: always;
         page-break-inside: avoid;
     }
@@ -373,20 +366,20 @@
     .document-inner {
         width: 100%;
         height: 100%;
-        border: var(--border-dark-hairline);
         display: flex;
         flex-direction: column;
         box-sizing: border-box;
     }
 
+    /* HEADER BANNER SESUAI REFERENSI */
     .header-title { 
         background-color: var(--brown-dark); 
         text-align: center; 
         font-weight: 800; 
-        font-size: 13px; 
-        padding: 9px; 
+        font-size: 13.5px; 
+        padding: 10px 12px; 
         color: #ffffff; 
-        letter-spacing: 1.5px; 
+        letter-spacing: 1.4px; 
         text-transform: uppercase; 
         flex-shrink: 0;
     }
@@ -399,7 +392,8 @@
         padding: 4px 8px;
         letter-spacing: 0.8px;
         text-transform: uppercase;
-        border-bottom: var(--border-dark-hairline);
+        border-top: 1px solid var(--border-grid);
+        border-bottom: 1px solid var(--border-grid);
         flex-shrink: 0;
         display: flex;
         align-items: center;
@@ -417,23 +411,26 @@
         text-transform: uppercase;
     }
 
+    /* TOP SECTION: KOTAK GAMBAR KIRI + TABEL SPESIFIKASI KANAN */
     .top-section { 
         display: grid; 
-        grid-template-columns: 210px 1fr; 
-        border-bottom: var(--border-dark-hairline); 
+        grid-template-columns: 205px 1fr; 
+        border-left: 1px solid var(--border-grid);
+        border-right: 1px solid var(--border-grid);
+        border-bottom: 1px solid var(--border-grid); 
         flex-shrink: 0;
     }
     
     .image-box { 
-        border-right: var(--border-dark-hairline); 
+        border-right: 1px solid var(--border-grid); 
         display: flex; 
         flex-direction: column; 
         align-items: center; 
         justify-content: center; 
-        height: 175px; 
-        background-color: #fbfaf6; 
+        height: 195px; 
+        background-color: #f9f8f2; 
         position: relative; 
-        padding: 6px; 
+        padding: 10px; 
         overflow: hidden;
     }
 
@@ -441,27 +438,68 @@
         width: auto; 
         height: auto; 
         max-width: 100%; 
-        max-height: 100%; 
+        max-height: calc(100% - 36px); 
         object-fit: contain; 
         border-radius: 4px; 
         display: none; 
     }
 
-    .spec-container { display: flex; flex-direction: column; justify-content: center; width: 100%; }
-    .spec-table { width: 100%; border-collapse: collapse; table-layout: fixed; height: 100%; }
-    .spec-table tr { border-bottom: 1px solid #e6e0d2; }
-    .spec-table tr:last-child { border-bottom: none; }
-    .spec-table td { padding: 4px 8px; font-size: 10.5px; vertical-align: middle; }
+    .btn-add-gambar-pill {
+        background-color: var(--brown-dark);
+        color: #ffffff;
+        border: none;
+        border-radius: var(--radius-pill);
+        padding: 7px 16px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 3px 8px rgba(56, 35, 12, 0.18);
+    }
+    .btn-add-gambar-pill:hover {
+        background-color: var(--brown-hover);
+        transform: translateY(-1px);
+    }
+
+    .spec-container { 
+        display: flex; 
+        flex-direction: column; 
+        width: 100%; 
+        height: 195px;
+    }
+    .spec-table { 
+        width: 100%; 
+        height: 100%;
+        border-collapse: collapse; 
+        table-layout: fixed; 
+    }
+    .spec-table tr { 
+        height: 20%;
+        border-bottom: 1px solid var(--border-grid); 
+    }
+    .spec-table tr:last-child { 
+        border-bottom: none; 
+    }
+    .spec-table td { 
+        padding: 0 10px; 
+        font-size: 10.5px; 
+        vertical-align: middle; 
+        border-right: 1px solid var(--border-grid);
+    }
+    .spec-table td:last-child { 
+        border-right: none; 
+    }
     .spec-label { 
-        background-color: #f8f6f0; 
-        border-right: 1px solid #e6e0d2; 
+        background-color: #f9f8f2; 
         font-weight: 700; 
-        color: var(--text-muted); 
+        color: #5b5246; 
         white-space: nowrap; 
         font-size: 10px; 
+        letter-spacing: 0.3px;
     }
-    .spec-input-cell { border-right: 1px solid #e6e0d2; }
-    .spec-input-cell:last-child { border-right: none; }
+    .spec-input-cell { 
+        background-color: #ffffff;
+    }
     .spec-table input { 
         width: 100%; 
         border: none; 
@@ -470,27 +508,64 @@
         font-weight: 600; 
         color: var(--text-main); 
         background: transparent; 
-        padding: 3px 4px; 
+        padding: 4px 2px; 
+    }
+    .spec-table input::placeholder {
+        color: var(--text-light);
+        font-weight: 500;
     }
 
-    .dual-input { display: flex; width: 100%; align-items: center; }
-    .dual-input input { width: 50%; padding: 3px 4px; }
-    .dual-input input:first-child { border-right: 1px solid #e6e0d2; }
+    /* SPLIT INPUTS SESUAI REFERENSI: Rangka | Anyam, NW | GW, W | D | H */
+    .split-pair-input {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+    }
+    .split-pair-input input {
+        width: 50%;
+        height: 100%;
+        padding: 0 8px;
+        font-size: 10.5px;
+    }
+    .split-pair-input input:first-child {
+        border-right: 1px solid var(--border-grid);
+        padding-left: 0;
+    }
+    .split-pair-input input:last-child {
+        padding-right: 0;
+    }
 
-    .triple-input { display: flex; width: 100%; align-items: center; }
-    .triple-input input { width: 33.33%; padding: 3px 4px; text-align: center; }
-    .triple-input input:not(:last-child) { border-right: 1px solid #e6e0d2; }
+    .split-triple-input {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+    }
+    .split-triple-input input {
+        width: 33.333%;
+        height: 100%;
+        text-align: center;
+        padding: 0 4px;
+        font-size: 10.5px;
+    }
+    .split-triple-input input:not(:last-child) {
+        border-right: 1px solid var(--border-grid);
+    }
 
+    /* DRAWING SECTION */
     .drawing-section { 
         flex: 1; 
         min-height: 0; 
-        border-bottom: var(--border-dark-hairline); 
+        border-left: 1px solid var(--border-grid);
+        border-right: 1px solid var(--border-grid);
+        border-bottom: 1px solid var(--border-grid); 
         display: flex; 
         align-items: center; 
         justify-content: center; 
         position: relative; 
         background-color: #ffffff; 
-        padding: 6px; 
+        padding: 8px; 
         overflow: hidden; 
     }
     .drawing-section.grid-bg { 
@@ -541,30 +616,49 @@
         display: none; 
     }
 
-    .bottom-section { display: grid; grid-template-columns: 1fr 2.2fr; height: 145px; flex-shrink: 0; }
-    .catatan-box { border-right: var(--border-dark-hairline); display: flex; flex-direction: column; }
-    .catatan-header { color: #991b1b; font-weight: 800; font-size: 9.5px; padding: 4px; border-bottom: 1px solid #e6e0d2; background-color: #fef6f5; text-align: center; }
+    /* BOTTOM SECTION: CATATAN PENTING & APPROVAL */
+    .bottom-section { 
+        display: grid; 
+        grid-template-columns: 1fr 2.2fr; 
+        height: 145px; 
+        flex-shrink: 0; 
+        border-left: 1px solid var(--border-grid);
+        border-right: 1px solid var(--border-grid);
+        border-bottom: 1px solid var(--border-grid);
+    }
+    .catatan-box { border-right: 1px solid var(--border-grid); display: flex; flex-direction: column; }
+    .catatan-header { color: #991b1b; font-weight: 800; font-size: 9.5px; padding: 4px; border-bottom: 1px solid var(--border-grid); background-color: #fef6f5; text-align: center; }
     .catatan-table { width: 100%; border-collapse: collapse; flex: 1; }
     .catatan-table tr { height: 16.66%; }
-    .catatan-table td { border-bottom: 1px solid #e6e0d2; padding: 1px 4px; font-size: 9.5px; }
-    .catatan-num { width: 20px; font-weight: 700; text-align: center; border-right: 1px solid #e6e0d2; background-color: #f8f6f0; color: var(--text-muted); }
+    .catatan-table td { border-bottom: 1px solid var(--border-grid); padding: 1px 4px; font-size: 9.5px; }
+    .catatan-table tr:last-child td { border-bottom: none; }
+    .catatan-num { width: 20px; font-weight: 700; text-align: center; border-right: 1px solid var(--border-grid); background-color: #f9f8f2; color: var(--text-muted); }
     .catatan-table input { width: 100%; border: none; outline: none; font-size: 9.5px; background: transparent; padding: 1px 2px; }
 
     .approval-box { width: 100%; display: flex; flex-direction: column; }
-    .approval-header { text-align: center; font-weight: 800; font-size: 9.5px; padding: 4px; border-bottom: 1px solid #e6e0d2; background-color: #f8f6f0; color: var(--text-main); }
+    .approval-header { text-align: center; font-weight: 800; font-size: 9.5px; padding: 4px; border-bottom: 1px solid var(--border-grid); background-color: #f9f8f2; color: var(--text-main); }
     .approval-table { width: 100%; border-collapse: collapse; text-align: center; flex: 1; }
-    .approval-table th, .approval-table td { border: 1px solid #e6e0d2; padding: 2px; font-size: 9px; }
-    .approval-table th { background-color: #f8f6f0; font-weight: 700; color: var(--text-muted); }
-    .signature-space { height: 60px; }
-    .approval-footer { font-weight: 700; font-size: 9px; background-color: #f8f6f0; padding: 4px 8px; display: flex; align-items: center; gap: 6px; color: var(--text-muted); border-top: 1px solid #e6e0d2; }
+    .approval-table th, .approval-table td { border: 1px solid var(--border-grid); padding: 2px; font-size: 9px; }
+    .approval-table th { background-color: #f9f8f2; font-weight: 700; color: var(--text-muted); }
+    .signature-space { height: 58px; }
+    .approval-footer { font-weight: 700; font-size: 9px; background-color: #f9f8f2; padding: 4px 8px; display: flex; align-items: center; gap: 6px; color: var(--text-muted); border-top: 1px solid var(--border-grid); }
 
-    .page2-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: var(--border-dark-hairline); flex-shrink: 0; }
+    /* HALAMAN 2 */
+    .page2-body { 
+        flex: 1; 
+        display: flex; 
+        flex-direction: column; 
+        overflow: hidden; 
+        border-left: 1px solid var(--border-grid);
+        border-right: 1px solid var(--border-grid);
+        border-bottom: 1px solid var(--border-grid);
+    }
+    .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: 1px solid var(--border-grid); flex-shrink: 0; }
     .grid-2-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; flex: 1; min-height: 0; }
 
-    .photo-card { border-right: 1px solid #d6cebe; display: flex; flex-direction: column; background-color: #ffffff; position: relative; }
+    .photo-card { border-right: 1px solid var(--border-grid); display: flex; flex-direction: column; background-color: #ffffff; position: relative; }
     .photo-card:last-child { border-right: none; }
-    .photo-card-img-container { height: 115px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #fbfaf6; border-bottom: 1px solid #e6e0d2; padding: 4px; overflow: hidden; }
+    .photo-card-img-container { height: 115px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #f9f8f2; border-bottom: 1px solid var(--border-grid); padding: 4px; overflow: hidden; }
     .stacking-card { flex: 1; min-height: 0; }
     .photo-card-img-container.tall { height: 100%; flex: 1; min-height: 0; }
     .photo-card-desc { padding: 4px; display: flex; align-items: center; background: #ffffff; flex-shrink: 0; }
@@ -572,7 +666,7 @@
 
     .hidden-input { display: none; }
 
-    /* DAFTAR MASTER DATA (GAYA KARTU LISTING REFERENSI) */
+    /* DAFTAR MASTER DATA */
     .saved-data-container { 
         width: 100%; 
         max-width: 210mm; 
@@ -641,7 +735,7 @@
         width: 52px;
         height: 52px;
         border-radius: 12px;
-        background: #f8f6f0;
+        background: #f9f8f2;
         border: 1px solid var(--border-warm);
         display: flex;
         align-items: center;
@@ -682,7 +776,7 @@
         height: auto;
         object-fit: contain;
         border-radius: 8px;
-        background: #fbfaf6;
+        background: #f9f8f2;
     }
     #sample-hover-zoom-caption {
         font-size: 11px;
@@ -796,14 +890,11 @@
     .exporting-pdf .document-container {
         width: 210mm !important;
         height: 296.8mm !important;
-        padding: 2mm !important;
+        padding: 3mm !important;
         margin: 0 !important;
         border: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-    }
-    .exporting-pdf .document-inner {
-        border: 1.5px solid #000000 !important;
     }
     .exporting-pdf input::placeholder {
         color: transparent !important;
@@ -816,8 +907,7 @@
         .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
         .erp-main { padding: 0 !important; margin: 0 !important; display: block !important; }
         #pdf-wrapper { gap: 0 !important; }
-        .document-container { width: 206mm !important; height: 293mm !important; margin: 2mm auto !important; padding: 0 !important; border: none !important; box-shadow: none !important; page-break-after: always !important; }
-        .document-inner { border: 1.5px solid #000000 !important; }
+        .document-container { width: 204mm !important; height: 291mm !important; margin: 3mm auto !important; padding: 0 !important; border: none !important; box-shadow: none !important; page-break-after: always !important; }
         input { border: none !important; background: transparent !important; }
         input::placeholder { color: transparent !important; opacity: 0 !important; }
     }
@@ -839,7 +929,7 @@
         <div id="sample-hover-zoom-caption"></div>
     </div>
 
-    <!-- SIDEBAR NAVIGASI (REFERENSI ERP) -->
+    <!-- SIDEBAR NAVIGASI -->
     <aside class="erp-sidebar">
         <div>
             <div class="brand-header">
@@ -850,7 +940,7 @@
                     </span>
                 </div>
                 <div class="brand-tagline">Bodesari - Plumbon Cirebon</div>
-                <div class="brand-system">PHONE : 08993399100 </div>
+                <div class="brand-system">PHONE : 08993399100</div>
             </div>
 
             <nav class="nav-menu">
@@ -880,8 +970,8 @@
         </div>
 
         <div class="sidebar-footer-card">
-            <strong>Penyimpanan Lokal</strong>
-            IndexedDB High Capacity aktif di perangkat ini.
+            <strong>Aplikasi Ini Dibuat Oleh:</strong>
+            Akhmad Syarif,S.Kom
         </div>
     </aside>
 
@@ -930,7 +1020,7 @@
                 Detail spesifikasi teknis produk, gambar kerja (drawing), rincian aksesoris, packaging, dan stacking untuk acuan produksi dan persetujuan departemen.
             </p>
 
-            <!-- BANNER AKSI CEPAT (MIRIP "+ Tambah jenis rotan") -->
+            <!-- BANNER AKSI CEPAT -->
             <div class="quick-action-banner">
                 <button class="banner-left-action" onclick="createNewSample()">
                     <span style="font-size: 18px; font-weight: 800;">+</span> Tambah / Buat Sampel Baru
@@ -949,13 +1039,13 @@
                 <!-- HALAMAN 1 -->
                 <div class="document-container">
                     <div class="document-inner">
-                        <div class="header-title">Detail Spesifikasi Master Sampel</div>
+                        <div class="header-title">DETAIL SPESIFIKASI MASTER SAMPEL</div>
 
                         <div class="top-section">
                             <div class="image-box" id="box-gambar-produk">
                                 <img id="preview-gambar-produk" class="image-preview" alt="Gambar Produk">
-                                <div class="upload-controls" style="position: absolute; bottom: 8px;">
-                                    <button class="btn-ctrl" id="btn-upload-produk" onclick="document.getElementById('input-gambar-produk').click()">+ Masukkan Gambar</button>
+                                <div class="upload-controls" style="position: absolute; bottom: 14px; display: flex; gap: 6px; align-items: center;">
+                                    <button class="btn-add-gambar-pill" id="btn-upload-produk" onclick="document.getElementById('input-gambar-produk').click()">+ Masukkan Gambar</button>
                                     <button class="btn-remove" id="btn-remove-produk" onclick="removeImage('preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk', 'input-gambar-produk')">Hapus</button>
                                 </div>
                                 <input type="file" id="input-gambar-produk" class="hidden-input" accept="image/*" onchange="previewImage(this, 'preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk')">
@@ -963,46 +1053,51 @@
 
                             <div class="spec-container">
                                 <table class="spec-table">
+                                    <!-- Baris 1: KODE BARANG | NAMA BARANG -->
                                     <tr>
-                                        <td class="spec-label" style="width: 20%;">KODE BUYER :</td>
-                                        <td class="spec-input-cell" style="width: 30%;"><input type="text" id="input-kode-buyer" placeholder="..."></td>
-                                        <td class="spec-label" style="width: 20%;">DEKOR :</td>
-                                        <td class="spec-input-cell" style="width: 30%;"><input type="text" id="input-dekor" placeholder="..."></td>
+                                        <td class="spec-label" style="width: 19%;">KODE BARANG :</td>
+                                        <td class="spec-input-cell" style="width: 24%;"><input type="text" id="input-kode-barang" placeholder="..."></td>
+                                        <td class="spec-label" style="width: 19%;">NAMA BARANG :</td>
+                                        <td class="spec-input-cell" style="width: 38%;"><input type="text" id="input-nama-barang" placeholder="..."></td>
                                     </tr>
+                                    <!-- Baris 2: RANGKA | ANYAM -->
                                     <tr>
-                                        <td class="spec-label">NAMA BARANG :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-nama-barang" placeholder="..."></td>
+                                        <td class="spec-label">RANGKA :</td>
+                                        <td class="spec-input-cell"><input type="text" id="input-rangka" placeholder="..."></td>
+                                        <td class="spec-label">ANYAM :</td>
+                                        <td class="spec-input-cell"><input type="text" id="input-anyam" placeholder="..."></td>
+                                    </tr>
+                                    <!-- Baris 3: DEKOR | BEBEDAN -->
+                                    <tr>
+                                        <td class="spec-label">DEKOR :</td>
+                                        <td class="spec-input-cell"><input type="text" id="input-dekor" placeholder="..."></td>
                                         <td class="spec-label">BEBEDAN :</td>
                                         <td class="spec-input-cell"><input type="text" id="input-bebedan" placeholder="..."></td>
                                     </tr>
+                                    <!-- Baris 4: BERAT (kg) [Rangka | Anyam] | BERAT NW/GW [NW | GW] -->
                                     <tr>
-                                        <td class="spec-label">KODE BARANG :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-kode-barang" placeholder="..."></td>
                                         <td class="spec-label">BERAT (kg) :</td>
-                                        <td class="spec-input-cell" style="padding: 0 !important;">
-                                            <div class="dual-input">
+                                        <td class="spec-input-cell" style="padding: 0 8px;">
+                                            <div class="split-pair-input">
                                                 <input type="text" id="input-berat-brutto" placeholder="Rangka">
                                                 <input type="text" id="input-berat-netto" placeholder="Anyam">
                                             </div>
                                         </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="spec-label">RANGKA :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-rangka" placeholder="..."></td>
                                         <td class="spec-label">BERAT NW/GW :</td>
-                                        <td class="spec-input-cell" style="padding: 0 !important;">
-                                            <div class="dual-input">
+                                        <td class="spec-input-cell" style="padding: 0 10px;">
+                                            <div class="split-pair-input">
                                                 <input type="text" id="input-berat-nw" placeholder="NW">
                                                 <input type="text" id="input-berat-gw" placeholder="GW">
                                             </div>
                                         </td>
                                     </tr>
+                                    <!-- Baris 5: KODE BUYER | DIMENSI (cm) [W | D | H] -->
                                     <tr>
-                                        <td class="spec-label">ANYAM :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-anyam" placeholder="..."></td>
+                                        <td class="spec-label">KODE BUYER :</td>
+                                        <td class="spec-input-cell"><input type="text" id="input-kode-buyer" placeholder="..."></td>
                                         <td class="spec-label">DIMENSI (cm) :</td>
-                                        <td class="spec-input-cell" style="padding: 0 !important;">
-                                            <div class="triple-input">
+                                        <td class="spec-input-cell" style="padding: 0;">
+                                            <div class="split-triple-input">
                                                 <input type="text" id="input-dimensi-w" placeholder="W">
                                                 <input type="text" id="input-dimensi-d" placeholder="D">
                                                 <input type="text" id="input-dimensi-h" placeholder="H">
@@ -1235,7 +1330,7 @@
                 </div>
             </div>
 
-            <!-- DAFTAR MASTER SAMPEL (GAYA KARTU LISTING REFERENSI) -->
+            <!-- DAFTAR MASTER SAMPEL -->
             <section class="saved-data-container" id="list-section">
                 <label for="search-input" class="search-section-label">Cari master sampel</label>
                 <div class="search-bar-row">
@@ -1273,7 +1368,6 @@
     </div>
 
     <script>
-        // Ganti nama file logo .PNG di folder yang sama dengan file HTML ini jika berbeda
         const LOGO_FILE = './HFI logo.png';
 
         function handleBrandLogoError(imgEl) {
@@ -1403,7 +1497,7 @@
         function showToast(message, isError = false) {
             const toast = document.getElementById('toast-notification');
             toast.innerText = message;
-            toast.style.background = isError ? '#dc2626' : '#3e2b14';
+            toast.style.background = isError ? '#dc2626' : '#38230c';
             toast.classList.add('show');
             setTimeout(() => { toast.classList.remove('show'); }, 3000);
         }
@@ -1748,7 +1842,7 @@
 
                 const imgThumb = item.gambar_produk 
                     ? `<img src="${item.gambar_produk}" alt="${safeTitle}" data-title="${safeTitle}">` 
-                    : `<svg width="20" height="20" fill="none" stroke="#a39887" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>`;
+                    : `<svg width="20" height="20" fill="none" stroke="#9d9180" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>`;
                 
                 let dimFormatted = (item.dimensi_w || item.dimensi_d || item.dimensi_h) 
                     ? `${item.dimensi_w || 0} × ${item.dimensi_d || 0} × ${item.dimensi_h || 0} cm` 
