@@ -1334,7 +1334,7 @@
             <section class="saved-data-container" id="list-section">
                 <label for="search-input" class="search-section-label">Cari master sampel</label>
                 <div class="search-bar-row">
-                    <input type="text" id="search-input" class="search-pill-input" placeholder="Kode buyer, nama barang, atau kode internal..." oninput="onSearchChange()">
+                    <input type="text" id="search-input" class="search-pill-input" placeholder="Kode barang, nama barang, atau kode buyer..." oninput="onSearchChange()">
                     <button class="pill-btn pill-btn-brown" style="padding: 12px 24px;" onclick="onSearchChange()">
                         <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         Cari
@@ -1669,11 +1669,12 @@
         }
 
         async function saveCurrentData() {
+            const kodeBarang = document.getElementById('input-kode-barang').value.trim();
             const kodeBuyer = document.getElementById('input-kode-buyer').value.trim();
             const namaBarang = document.getElementById('input-nama-barang').value.trim();
 
-            if (!kodeBuyer && !namaBarang) {
-                showToast('Harap isi minimal Kode Buyer atau Nama Barang!', true);
+            if (!kodeBarang && !namaBarang && !kodeBuyer) {
+                showToast('Harap isi minimal Kode Barang atau Nama Barang!', true);
                 return;
             }
 
@@ -1699,7 +1700,7 @@
                     dekor: document.getElementById('input-dekor').value,
                     nama_barang: namaBarang,
                     bebedan: document.getElementById('input-bebedan').value,
-                    kode_barang: document.getElementById('input-kode-barang').value,
+                    kode_barang: kodeBarang,
                     berat_brutto: document.getElementById('input-berat-brutto').value,
                     berat_netto: document.getElementById('input-berat-netto').value,
                     rangka: document.getElementById('input-rangka').value,
@@ -1783,9 +1784,9 @@
                 filteredRecords = [...masterRecords];
             } else {
                 filteredRecords = masterRecords.filter(item => {
-                    return (item.kode_buyer && item.kode_buyer.toLowerCase().includes(query)) ||
+                    return (item.kode_barang && item.kode_barang.toLowerCase().includes(query)) ||
                            (item.nama_barang && item.nama_barang.toLowerCase().includes(query)) ||
-                           (item.kode_barang && item.kode_barang.toLowerCase().includes(query));
+                           (item.kode_buyer && item.kode_buyer.toLowerCase().includes(query));
                 });
             }
             renderSavedCards();
@@ -1837,7 +1838,7 @@
                 const card = document.createElement('div');
                 card.className = 'sample-list-card';
 
-                const titleText = [item.kode_buyer, item.nama_barang].filter(Boolean).join(' - ') || 'Tanpa Nama';
+                const titleText = [item.kode_barang, item.nama_barang].filter(Boolean).join(' - ') || 'Tanpa Nama';
                 const safeTitle = titleText.replace(/"/g, '&quot;');
 
                 const imgThumb = item.gambar_produk 
@@ -1852,14 +1853,14 @@
                     ? new Date(item.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) 
                     : '-';
 
-                const codeText = item.kode_barang ? `Kode: ${item.kode_barang}` : 'Tanpa Kode Barang';
+                const buyerText = item.kode_buyer ? `Kode Buyer: ${item.kode_buyer}` : 'Tanpa Kode Buyer';
 
                 card.innerHTML = `
                     <div class="sample-card-left">
                         <div class="sample-thumb-box">${imgThumb}</div>
                         <div>
                             <div class="sample-info-title">${titleText}</div>
-                            <div class="sample-info-meta">${codeText} · ${dimFormatted} · Disimpan ${tglSimpan}</div>
+                            <div class="sample-info-meta">${buyerText} · ${dimFormatted} · Disimpan ${tglSimpan}</div>
                         </div>
                     </div>
                     <div class="sample-card-actions">
@@ -1998,7 +1999,7 @@
             });
 
             document.getElementById('btn-save-main').innerHTML = '💾 Perbarui Data';
-            showToast(`Memuat data: ${item.nama_barang || item.kode_buyer}`);
+            showToast(`Memuat data: ${[item.kode_barang, item.nama_barang].filter(Boolean).join(' - ') || item.kode_buyer}`);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
