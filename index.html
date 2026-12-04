@@ -1853,14 +1853,12 @@
                     ? new Date(item.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) 
                     : '-';
 
-                const buyerText = item.kode_buyer ? `Kode Buyer: ${item.kode_buyer}` : 'Tanpa Kode Buyer';
-
                 card.innerHTML = `
                     <div class="sample-card-left">
                         <div class="sample-thumb-box">${imgThumb}</div>
                         <div>
                             <div class="sample-info-title">${titleText}</div>
-                            <div class="sample-info-meta">${buyerText} · ${dimFormatted} · Disimpan ${tglSimpan}</div>
+                            <div class="sample-info-meta">${dimFormatted} · Disimpan ${tglSimpan}</div>
                         </div>
                     </div>
                     <div class="sample-card-actions">
