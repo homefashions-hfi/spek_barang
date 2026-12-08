@@ -24,7 +24,7 @@
         --brown-soft: #5c4326;
         --olive-green: #6b8e23;
         
-        --card-surface: rgba(255, 255, 255, 0.78);
+        --card-surface: rgba(255, 255, 255, 0.85);
         --card-solid: #ffffff;
         --border-warm: #e4decb;
         --border-grid: #d8d1c2;
@@ -43,9 +43,6 @@
         
         --shadow-soft: 0 4px 20px rgba(62, 43, 20, 0.04);
         --shadow-hover: 0 8px 24px rgba(62, 43, 20, 0.08);
-
-        /* Skala Dinamis Dokumen A4 untuk Mobile */
-        --doc-scale: 1;
     }
 
     * { 
@@ -91,10 +88,10 @@
         position: sticky;
         top: 0;
         z-index: 60;
-        background: rgba(235, 244, 207, 0.92);
+        background: rgba(235, 244, 207, 0.95);
         backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--border-warm);
-        padding: 10px 16px;
+        padding: 10px 14px;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
@@ -147,7 +144,7 @@
         bottom: 0;
         left: 0;
         right: 0;
-        background: rgba(255, 255, 255, 0.94);
+        background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(14px);
         border-top: 1px solid var(--border-warm);
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
@@ -394,7 +391,7 @@
         font-size: 12.5px;
         font-weight: 700;
         border: 1px solid transparent;
-        background: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.65);
         color: var(--text-main);
         cursor: pointer;
         transition: all 0.2s;
@@ -432,7 +429,7 @@
         flex-wrap: wrap;
         gap: 12px;
         box-shadow: var(--shadow-soft);
-        margin-bottom: 20px;
+        margin-bottom: 16px;
     }
     .banner-left-action {
         display: inline-flex;
@@ -457,21 +454,6 @@
         flex-wrap: wrap;
     }
 
-    /* MOBILE ZOOM HINT BANNER */
-    .mobile-zoom-tip {
-        display: none;
-        background: rgba(107, 142, 35, 0.12);
-        border: 1px solid rgba(107, 142, 35, 0.3);
-        color: var(--brown-dark);
-        font-size: 11.5px;
-        font-weight: 600;
-        padding: 8px 14px;
-        border-radius: 12px;
-        margin-bottom: 12px;
-        text-align: center;
-        width: 100%;
-    }
-
     /* DOKUMEN A4 CONTAINER & SCALING WRAPPER */
     .workspace-center {
         display: flex;
@@ -481,11 +463,14 @@
         width: 100%;
     }
 
+    /* Viewport terukur agar skala A4 tidak pernah terpotong keluar kiri/kanan di HP */
     .pdf-scale-viewport {
         width: 100%;
-        display: flex;
-        justify-content: center;
-        overflow: hidden;
+        max-width: 210mm;
+        position: relative;
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
     }
 
     #pdf-wrapper {
@@ -493,7 +478,7 @@
         flex-direction: column;
         gap: 24px;
         width: 210mm;
-        transform-origin: top center;
+        transform-origin: top left;
     }
 
     .document-container { 
@@ -1049,7 +1034,6 @@
     /* EXPORT PDF & PRINT OVERRIDES */
     .exporting-pdf .mobile-header,
     .exporting-pdf .mobile-bottom-nav,
-    .exporting-pdf .mobile-zoom-tip,
     .exporting-pdf .erp-sidebar,
     .exporting-pdf .erp-topbar,
     .exporting-pdf .page-header-block,
@@ -1091,7 +1075,7 @@
     @page { size: A4 portrait; margin: 0; }
     @media print {
         html, body { width: 210mm; padding: 0 !important; margin: 0 !important; background: #ffffff !important; display: block !important; }
-        .mobile-header, .mobile-bottom-nav, .mobile-zoom-tip, .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
+        .mobile-header, .mobile-bottom-nav, .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
         .erp-main { padding: 0 !important; margin: 0 !important; display: block !important; }
         .pdf-scale-viewport { height: auto !important; overflow: visible !important; display: block !important; }
         #pdf-wrapper { gap: 0 !important; transform: none !important; }
@@ -1100,11 +1084,42 @@
         input::placeholder { color: transparent !important; opacity: 0 !important; }
     }
 
-    /* RESPONSIVE ANDROID / MOBILE & TABLET */
+    /* =====================================================================
+       MODE KHUSUS HP ANDROID (< 960px):
+       Form input bertumpuk & besar agar 100% terbaca jelas & mudah diketik,
+       sekaligus bisa beralih ke "Pratinjau Lembar A4" atau langsung Download PDF.
+       ===================================================================== */
+    .mobile-view-switch {
+        display: none;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        padding: 5px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-warm);
+        margin-bottom: 14px;
+        gap: 6px;
+    }
+    .mobile-view-switch button {
+        flex: 1;
+        padding: 9px 10px;
+        border-radius: var(--radius-pill);
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
+    .mobile-view-switch button.active {
+        background: var(--brown-dark);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(56, 35, 12, 0.2);
+    }
+
     @media (max-width: 960px) {
         body { 
             flex-direction: column; 
-            padding-bottom: 76px;
+            padding-bottom: 78px;
         }
         .mobile-header {
             display: flex;
@@ -1112,8 +1127,8 @@
         .mobile-bottom-nav {
             display: flex;
         }
-        .mobile-zoom-tip {
-            display: block;
+        .mobile-view-switch {
+            display: flex;
         }
         .erp-sidebar {
             position: fixed;
@@ -1130,13 +1145,13 @@
             transform: translateX(0);
         }
         .erp-main { 
-            padding: 14px 12px 32px 12px; 
+            padding: 12px 12px 32px 12px; 
             width: 100%;
         }
         .erp-topbar {
             margin-bottom: 14px;
             padding: 10px 14px;
-            background: rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.72);
             border-radius: 14px;
             border: 1px solid var(--border-warm);
         }
@@ -1152,17 +1167,17 @@
             padding: 8px 10px;
         }
         .page-title {
-            font-size: 21px;
+            font-size: 20px;
         }
         .page-subtitle {
             font-size: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .quick-action-banner {
             flex-direction: column;
             align-items: stretch;
-            padding: 12px 14px;
-            gap: 10px;
+            padding: 12px;
+            gap: 8px;
         }
         .banner-left-action {
             justify-content: center;
@@ -1180,6 +1195,158 @@
         .drawing-drop-hint {
             display: none;
         }
+
+        /* DEFAULT MODE MOBILE: FORM RESPONSIF PENUH LAYAR HP (MUDAH DIBACA & DIKETIK) */
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .pdf-scale-viewport {
+            overflow: visible !important;
+            height: auto !important;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) #pdf-wrapper {
+            width: 100% !important;
+            transform: none !important;
+            gap: 16px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .document-container {
+            width: 100% !important;
+            height: auto !important;
+            padding: 0 !important;
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .header-title {
+            font-size: 13px;
+            padding: 12px 10px;
+            letter-spacing: 0.8px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .top-section {
+            display: flex;
+            flex-direction: column;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .image-box {
+            border-right: none;
+            border-bottom: 1px solid var(--border-grid);
+            height: 210px;
+            width: 100%;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-container {
+            height: auto;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table tbody,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table tr,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table td {
+            display: block;
+            width: 100% !important;
+            height: auto;
+            border-right: none;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table tr {
+            border-bottom: none;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-label {
+            padding: 8px 12px 4px 12px;
+            font-size: 11px;
+            border-top: 1px solid var(--border-grid);
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-input-cell {
+            padding: 4px 12px 10px 12px !important;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table input {
+            font-size: 14px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-warm);
+            border-radius: 10px;
+            background: #fdfcf9;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-pair-input,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-triple-input {
+            gap: 8px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-pair-input input,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-triple-input input {
+            border: 1px solid var(--border-warm) !important;
+            padding: 8px 10px !important;
+            font-size: 14px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .drawing-section {
+            min-height: 260px;
+            padding: 48px 10px 14px 10px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .drawing-preview {
+            max-height: 240px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .bottom-section {
+            display: flex;
+            flex-direction: column;
+            height: auto;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-box {
+            border-right: none;
+            border-bottom: 1px solid var(--border-grid);
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-header,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-header {
+            font-size: 11.5px;
+            padding: 8px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-table td {
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-table input {
+            font-size: 13px;
+            padding: 4px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-box {
+            overflow-x: auto;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-table {
+            min-width: 520px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-table input {
+            font-size: 12px !important;
+            padding: 4px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-footer {
+            font-size: 11.5px;
+            padding: 10px 12px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-footer input {
+            font-size: 13px !important;
+        }
+
+        /* Halaman 2 Responsif Mobile */
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .sub-header-title {
+            padding: 8px 12px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .sub-header-input {
+            font-size: 12px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .grid-3-col,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .grid-2-col {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card {
+            border-right: none;
+            border-bottom: 1px solid var(--border-grid);
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-img-container,
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-img-container.tall {
+            height: 170px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-desc {
+            padding: 8px 10px;
+        }
+        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-desc input {
+            font-size: 13px;
+            padding: 6px 8px;
+            border: 1px solid var(--border-warm);
+            border-radius: 8px;
+            background: #fdfcf9;
+        }
+
+        /* Daftar Master Sampel Mobile */
         .search-bar-row {
             flex-direction: column;
             gap: 8px;
@@ -1348,14 +1515,16 @@
                     </button>
                 </div>
             </div>
+
+            <!-- SWITCH TAMPILAN KHUSUS HP -->
+            <div class="mobile-view-switch" id="mobile-view-switch">
+                <button type="button" id="btn-mode-mobile" class="active" onclick="setMobileViewMode('mobile')">📱 Tampilan HP (Mudah Baca)</button>
+                <button type="button" id="btn-mode-a4" onclick="setMobileViewMode('a4')">📄 Pratinjau Lembar A4</button>
+            </div>
         </section>
 
         <!-- LEMBAR DOKUMEN A4 -->
         <div class="workspace-center">
-            <div class="mobile-zoom-tip">
-                📱 Tampilan lembar A4 disesuaikan otomatis dengan layar HP. Cubit layar (pinch-to-zoom) untuk memperbesar detail.
-            </div>
-
             <div class="pdf-scale-viewport" id="pdf-scale-viewport">
                 <div id="pdf-wrapper">
                     <!-- HALAMAN 1 -->
@@ -1739,19 +1908,37 @@
             backdrop.classList.remove('active');
         }
 
-        /* AUTO-SCALE LEMBAR A4 AGAR PAS DI LAYAR HP ANDROID TANPA MERUSAK LAYOUT CETAK */
+        /* SWITCH MODE TAMPILAN HP: FORM RESPONSIF VS PRATINJAU A4 */
+        function setMobileViewMode(mode) {
+            const btnMobile = document.getElementById('btn-mode-mobile');
+            const btnA4 = document.getElementById('btn-mode-a4');
+            if (mode === 'a4') {
+                document.body.classList.add('mobile-a4-preview');
+                if (btnA4) btnA4.classList.add('active');
+                if (btnMobile) btnMobile.classList.remove('active');
+            } else {
+                document.body.classList.remove('mobile-a4-preview');
+                if (btnMobile) btnMobile.classList.add('active');
+                if (btnA4) btnA4.classList.remove('active');
+            }
+            adjustDocumentScale();
+        }
+
+        /* AUTO-SCALE LEMBAR A4 HANYA SAAT MODE PRATINJAU A4 AKTIF DI LAYAR SEMPIT */
         function adjustDocumentScale() {
             const viewport = document.getElementById('pdf-scale-viewport');
             const wrapper = document.getElementById('pdf-wrapper');
             if (!viewport || !wrapper) return;
 
-            if (document.body.classList.contains('exporting-pdf')) {
-                wrapper.style.transform = 'none';
-                viewport.style.height = 'auto';
+            const isNarrow = window.innerWidth <= 960;
+            const isA4Preview = document.body.classList.contains('mobile-a4-preview');
+
+            if (document.body.classList.contains('exporting-pdf') || (isNarrow && !isA4Preview)) {
+                wrapper.style.transform = '';
+                viewport.style.height = '';
                 return;
             }
 
-            // Reset sementara untuk mengukur lebar aktual 210mm dalam piksel
             wrapper.style.transform = 'scale(1)';
             const docWidth = wrapper.offsetWidth;
             const docHeight = wrapper.offsetHeight;
@@ -1762,8 +1949,8 @@
                 wrapper.style.transform = `scale(${scale})`;
                 viewport.style.height = `${Math.ceil(docHeight * scale)}px`;
             } else {
-                wrapper.style.transform = 'scale(1)';
-                viewport.style.height = 'auto';
+                wrapper.style.transform = '';
+                viewport.style.height = '';
             }
         }
 
@@ -1842,7 +2029,7 @@
             }
 
             listContainer.addEventListener('mouseover', function(e) {
-                if (window.innerWidth <= 960) return; // Nonaktifkan hover popup di layar sentuh HP
+                if (window.innerWidth <= 960) return;
                 const thumbImg = e.target.closest('.sample-thumb-box img');
                 if (!thumbImg || !thumbImg.src) return;
 
@@ -1866,7 +2053,6 @@
                 }
             });
 
-            // Ketuk thumbnail di HP untuk melihat gambar layar penuh
             listContainer.addEventListener('click', function(e) {
                 const thumbImg = e.target.closest('.sample-thumb-box img');
                 if (thumbImg && thumbImg.src) {
