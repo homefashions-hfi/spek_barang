@@ -2,7 +2,9 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#38230c">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>HomeFashions Sistem ERP - Master Spesifikasi Sampel</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- html2pdf.js Library untuk Export PDF Direct Download -->
@@ -22,7 +24,7 @@
         --brown-soft: #5c4326;
         --olive-green: #6b8e23;
         
-        --card-surface: rgba(255, 255, 255, 0.72);
+        --card-surface: rgba(255, 255, 255, 0.78);
         --card-solid: #ffffff;
         --border-warm: #e4decb;
         --border-grid: #d8d1c2;
@@ -41,9 +43,18 @@
         
         --shadow-soft: 0 4px 20px rgba(62, 43, 20, 0.04);
         --shadow-hover: 0 8px 24px rgba(62, 43, 20, 0.08);
+
+        /* Skala Dinamis Dokumen A4 untuk Mobile */
+        --doc-scale: 1;
     }
 
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+    * { 
+        box-sizing: border-box; 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        margin: 0; 
+        padding: 0; 
+        -webkit-tap-highlight-color: transparent;
+    }
     
     body { 
         background: 
@@ -52,15 +63,16 @@
         color: var(--text-main); 
         min-height: 100vh;
         display: flex;
+        overflow-x: hidden;
     }
 
     /* TOAST NOTIFICATION */
     #toast-notification {
         position: fixed;
-        top: 20px;
+        top: 16px;
         left: 50%;
-        transform: translateX(-50%) translateY(-100px);
-        padding: 12px 26px;
+        transform: translateX(-50%) translateY(-120px);
+        padding: 12px 22px;
         border-radius: var(--radius-pill);
         color: white;
         font-size: 13px;
@@ -68,8 +80,109 @@
         z-index: 9999;
         box-shadow: 0 10px 25px rgba(43, 33, 21, 0.25);
         transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        max-width: 90vw;
+        text-align: center;
     }
     #toast-notification.show { transform: translateX(-50%) translateY(0); }
+
+    /* MOBILE TOP HEADER & OVERLAY */
+    .mobile-header {
+        display: none;
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: rgba(235, 244, 207, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-warm);
+        padding: 10px 16px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .mobile-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .btn-hamburger {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid var(--border-warm);
+        background: #ffffff;
+        color: var(--brown-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .mobile-brand-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--brown-dark);
+        line-height: 1.1;
+    }
+    .mobile-brand-sub {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--olive-green);
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(43, 33, 21, 0.45);
+        backdrop-filter: blur(3px);
+        z-index: 70;
+    }
+    .sidebar-backdrop.active {
+        display: block;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-bottom-nav {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-warm);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        z-index: 65;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 -4px 20px rgba(56, 35, 12, 0.08);
+    }
+    .bottom-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 6px 8px;
+        border-radius: 12px;
+        cursor: pointer;
+        flex: 1;
+    }
+    .bottom-nav-item svg {
+        width: 20px;
+        height: 20px;
+    }
+    .bottom-nav-item.primary-action {
+        background: var(--brown-dark);
+        color: #ffffff;
+        padding: 8px 10px;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(56, 35, 12, 0.25);
+    }
 
     /* LAYOUT SHELL: SIDEBAR + MAIN WORKSPACE */
     .erp-sidebar {
@@ -86,7 +199,8 @@
         position: sticky;
         top: 0;
         height: 100vh;
-        z-index: 50;
+        z-index: 80;
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .brand-header {
@@ -208,6 +322,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
     }
     .user-breadcrumb span.role {
         font-weight: 500;
@@ -225,8 +340,9 @@
     .pill-btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 7px;
-        padding: 8px 18px;
+        padding: 9px 16px;
         border-radius: var(--radius-pill);
         font-size: 12px;
         font-weight: 600;
@@ -236,6 +352,7 @@
         background-color: var(--card-solid);
         color: var(--text-main);
         box-shadow: 0 2px 6px rgba(62, 43, 20, 0.03);
+        min-height: 38px;
     }
     .pill-btn:hover {
         transform: translateY(-1px);
@@ -263,22 +380,25 @@
     }
     .sub-tabs {
         display: flex;
-        gap: 10px;
-        margin-bottom: 18px;
+        gap: 8px;
+        margin-bottom: 16px;
+        overflow-x: auto;
+        padding-bottom: 4px;
     }
     .sub-tab-btn {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 18px;
+        padding: 9px 16px;
         border-radius: var(--radius-pill);
         font-size: 12.5px;
         font-weight: 700;
-        border: none;
-        background: transparent;
+        border: 1px solid transparent;
+        background: rgba(255, 255, 255, 0.5);
         color: var(--text-main);
         cursor: pointer;
         transition: all 0.2s;
+        white-space: nowrap;
     }
     .sub-tab-btn.active {
         background-color: var(--brown-dark);
@@ -305,14 +425,14 @@
         backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 255, 255, 0.85);
         border-radius: var(--radius-card);
-        padding: 14px 20px;
+        padding: 14px 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
         box-shadow: var(--shadow-soft);
-        margin-bottom: 24px;
+        margin-bottom: 20px;
     }
     .banner-left-action {
         display: inline-flex;
@@ -337,13 +457,35 @@
         flex-wrap: wrap;
     }
 
-    /* DOKUMEN A4 CONTAINER */
+    /* MOBILE ZOOM HINT BANNER */
+    .mobile-zoom-tip {
+        display: none;
+        background: rgba(107, 142, 35, 0.12);
+        border: 1px solid rgba(107, 142, 35, 0.3);
+        color: var(--brown-dark);
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        text-align: center;
+        width: 100%;
+    }
+
+    /* DOKUMEN A4 CONTAINER & SCALING WRAPPER */
     .workspace-center {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 28px;
+        gap: 24px;
         width: 100%;
+    }
+
+    .pdf-scale-viewport {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
     }
 
     #pdf-wrapper {
@@ -351,6 +493,7 @@
         flex-direction: column;
         gap: 24px;
         width: 210mm;
+        transform-origin: top center;
     }
 
     .document-container { 
@@ -712,14 +855,15 @@
     }
     .search-pill-input {
         flex: 1;
-        padding: 12px 20px;
-        font-size: 13px;
+        padding: 12px 18px;
+        font-size: 14px;
         border: 1px solid var(--border-warm);
         background: var(--card-solid);
         border-radius: var(--radius-pill);
         outline: none;
         color: var(--text-main);
         box-shadow: var(--shadow-soft);
+        min-width: 0;
     }
     .search-pill-input::placeholder {
         color: var(--text-light);
@@ -738,11 +882,11 @@
         backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.9);
         border-radius: var(--radius-card);
-        padding: 16px 22px;
+        padding: 14px 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
+        gap: 14px;
         box-shadow: var(--shadow-soft);
         transition: all 0.2s ease;
     }
@@ -754,12 +898,13 @@
     .sample-card-left {
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 14px;
         min-width: 0;
+        flex: 1;
     }
     .sample-thumb-box {
-        width: 52px;
-        height: 52px;
+        width: 54px;
+        height: 54px;
         border-radius: 12px;
         background: #f9f8f2;
         border: 1px solid var(--border-warm);
@@ -816,15 +961,20 @@
         text-overflow: ellipsis;
     }
 
+    .sample-info-wrap {
+        min-width: 0;
+        flex: 1;
+    }
     .sample-info-title {
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 800;
         color: var(--text-main);
         text-transform: uppercase;
         margin-bottom: 3px;
+        word-break: break-word;
     }
     .sample-info-meta {
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--text-muted);
     }
     .sample-card-actions {
@@ -834,7 +984,7 @@
         flex-shrink: 0;
     }
     .btn-card-pill {
-        padding: 8px 18px;
+        padding: 8px 16px;
         border-radius: var(--radius-pill);
         font-size: 12px;
         font-weight: 700;
@@ -843,6 +993,7 @@
         background: var(--card-solid);
         color: var(--text-main);
         transition: all 0.15s;
+        min-height: 36px;
     }
     .btn-card-pill:hover {
         background: var(--brown-dark);
@@ -867,23 +1018,23 @@
         gap: 12px; 
     }
     .rows-per-page-select {
-        padding: 5px 10px;
+        padding: 6px 12px;
         border-radius: var(--radius-pill);
         border: 1px solid var(--border-warm);
         background: var(--card-solid);
         font-weight: 600;
         color: var(--text-main);
     }
-    .pagination-controls { display: flex; align-items: center; gap: 6px; }
+    .pagination-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .page-btn { 
-        padding: 6px 13px; 
+        padding: 7px 13px; 
         border: 1px solid var(--border-warm); 
         background: var(--card-solid); 
         color: var(--text-main); 
         font-weight: 700; 
         border-radius: var(--radius-pill); 
         cursor: pointer; 
-        font-size: 11.5px; 
+        font-size: 12px; 
     }
     .page-btn.active { 
         background-color: var(--brown-dark); 
@@ -891,11 +1042,14 @@
         border-color: var(--brown-dark); 
     }
 
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(43, 33, 21, 0.82); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
-    .modal-content { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 12px; }
-    .modal-close { position: absolute; top: 20px; right: 25px; color: white; font-size: 28px; cursor: pointer; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(43, 33, 21, 0.88); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(8px); padding: 16px; }
+    .modal-content { max-width: 96vw; max-height: 90vh; object-fit: contain; border-radius: 12px; }
+    .modal-close { position: absolute; top: 16px; right: 20px; color: white; font-size: 32px; cursor: pointer; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); border-radius: 50%; }
 
     /* EXPORT PDF & PRINT OVERRIDES */
+    .exporting-pdf .mobile-header,
+    .exporting-pdf .mobile-bottom-nav,
+    .exporting-pdf .mobile-zoom-tip,
     .exporting-pdf .erp-sidebar,
     .exporting-pdf .erp-topbar,
     .exporting-pdf .page-header-block,
@@ -910,9 +1064,15 @@
         padding: 0 !important;
         margin: 0 !important;
     }
+    .exporting-pdf .pdf-scale-viewport {
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+    }
     .exporting-pdf #pdf-wrapper {
         gap: 0 !important;
         width: 210mm !important;
+        transform: none !important;
     }
     .exporting-pdf .document-container {
         width: 210mm !important;
@@ -931,18 +1091,127 @@
     @page { size: A4 portrait; margin: 0; }
     @media print {
         html, body { width: 210mm; padding: 0 !important; margin: 0 !important; background: #ffffff !important; display: block !important; }
-        .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
+        .mobile-header, .mobile-bottom-nav, .mobile-zoom-tip, .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
         .erp-main { padding: 0 !important; margin: 0 !important; display: block !important; }
-        #pdf-wrapper { gap: 0 !important; }
+        .pdf-scale-viewport { height: auto !important; overflow: visible !important; display: block !important; }
+        #pdf-wrapper { gap: 0 !important; transform: none !important; }
         .document-container { width: 204mm !important; height: 291mm !important; margin: 3mm auto !important; padding: 0 !important; border: none !important; box-shadow: none !important; page-break-after: always !important; }
         input { border: none !important; background: transparent !important; }
         input::placeholder { color: transparent !important; opacity: 0 !important; }
     }
 
-    @media (max-width: 1100px) {
-        body { flex-direction: column; }
-        .erp-sidebar { width: 100%; height: auto; position: static; }
-        .erp-main { padding: 16px; overflow-x: auto; }
+    /* RESPONSIVE ANDROID / MOBILE & TABLET */
+    @media (max-width: 960px) {
+        body { 
+            flex-direction: column; 
+            padding-bottom: 76px;
+        }
+        .mobile-header {
+            display: flex;
+        }
+        .mobile-bottom-nav {
+            display: flex;
+        }
+        .mobile-zoom-tip {
+            display: block;
+        }
+        .erp-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 275px;
+            max-width: 82vw;
+            height: 100vh;
+            transform: translateX(-105%);
+            box-shadow: 12px 0 32px rgba(43, 33, 21, 0.25);
+        }
+        .erp-sidebar.open {
+            transform: translateX(0);
+        }
+        .erp-main { 
+            padding: 14px 12px 32px 12px; 
+            width: 100%;
+        }
+        .erp-topbar {
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 14px;
+            border: 1px solid var(--border-warm);
+        }
+        .topbar-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .topbar-actions .pill-btn {
+            width: 100%;
+            font-size: 11.5px;
+            padding: 8px 10px;
+        }
+        .page-title {
+            font-size: 21px;
+        }
+        .page-subtitle {
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+        .quick-action-banner {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 12px 14px;
+            gap: 10px;
+        }
+        .banner-left-action {
+            justify-content: center;
+            background: rgba(56, 35, 12, 0.06);
+            padding: 10px;
+        }
+        .banner-right-group {
+            width: 100%;
+        }
+        .banner-right-group .pill-btn {
+            width: 100%;
+            padding: 11px 16px;
+            font-size: 13px;
+        }
+        .drawing-drop-hint {
+            display: none;
+        }
+        .search-bar-row {
+            flex-direction: column;
+            gap: 8px;
+        }
+        .search-bar-row .pill-btn {
+            width: 100%;
+            padding: 12px;
+        }
+        .sample-list-card {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 14px;
+            gap: 12px;
+        }
+        .sample-card-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            border-top: 1px solid var(--border-warm);
+            padding-top: 10px;
+        }
+        .btn-card-pill {
+            width: 100%;
+            text-align: center;
+            padding: 9px 12px;
+        }
+        .pagination-bar {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
     }
 </style>
 </head>
@@ -956,8 +1225,29 @@
         <div id="sample-hover-zoom-caption"></div>
     </div>
 
+    <!-- HEADER KHUSUS HP ANDROID -->
+    <header class="mobile-header">
+        <div class="mobile-header-left">
+            <button class="btn-hamburger" onclick="toggleMobileSidebar()" aria-label="Buka Menu">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <div>
+                <div class="mobile-brand-title">HomeFashions ERP</div>
+                <div class="mobile-brand-sub">Master Spesifikasi Sampel</div>
+            </div>
+        </div>
+        <button class="pill-btn pill-btn-brown" style="padding: 7px 14px; font-size: 11.5px; min-height: 34px;" onclick="saveCurrentData()">
+            💾 Simpan
+        </button>
+    </header>
+
+    <!-- BACKDROP MENU HP -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
     <!-- SIDEBAR NAVIGASI -->
-    <aside class="erp-sidebar">
+    <aside class="erp-sidebar" id="erp-sidebar">
         <div>
             <div class="brand-header">
                 <div class="brand-logo" id="brand-logo-container">
@@ -971,25 +1261,25 @@
             </div>
 
             <nav class="nav-menu">
-                <button class="nav-item" onclick="scrollToSection('form-section')">
+                <button class="nav-item" onclick="closeMobileSidebar(); scrollToSection('form-section')">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                     Beranda
                 </button>
-                <button class="nav-item" onclick="createNewSample()">
+                <button class="nav-item" onclick="closeMobileSidebar(); createNewSample()">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Sample Baru
                 </button>
-                <button class="nav-item" onclick="saveCurrentData()">
+                <button class="nav-item" onclick="closeMobileSidebar(); saveCurrentData()">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Simpan Spesifikasi
                 </button>
-                <button class="nav-item" onclick="downloadPDF()">
+                <button class="nav-item" onclick="closeMobileSidebar(); downloadPDF()">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     Ekspor PDF A4
                 </button>
 
                 <div class="nav-section-label">Data</div>
-                <button class="nav-item active" onclick="scrollToSection('list-section')">
+                <button class="nav-item active" onclick="closeMobileSidebar(); scrollToSection('list-section')">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
                     Master Spesifikasi
                 </button>
@@ -1062,295 +1352,301 @@
 
         <!-- LEMBAR DOKUMEN A4 -->
         <div class="workspace-center">
-            <div id="pdf-wrapper">
-                <!-- HALAMAN 1 -->
-                <div class="document-container">
-                    <div class="document-inner">
-                        <div class="header-title">DETAIL SPESIFIKASI MASTER SAMPEL</div>
+            <div class="mobile-zoom-tip">
+                📱 Tampilan lembar A4 disesuaikan otomatis dengan layar HP. Cubit layar (pinch-to-zoom) untuk memperbesar detail.
+            </div>
 
-                        <div class="top-section">
-                            <div class="image-box" id="box-gambar-produk">
-                                <img id="preview-gambar-produk" class="image-preview" alt="Gambar Produk">
-                                <div class="upload-controls" style="position: absolute; bottom: 14px; display: flex; gap: 6px; align-items: center;">
-                                    <button class="btn-add-gambar-pill" id="btn-upload-produk" onclick="document.getElementById('input-gambar-produk').click()">+ Masukkan Gambar</button>
-                                    <button class="btn-remove" id="btn-remove-produk" onclick="removeImage('preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk', 'input-gambar-produk')">Hapus</button>
+            <div class="pdf-scale-viewport" id="pdf-scale-viewport">
+                <div id="pdf-wrapper">
+                    <!-- HALAMAN 1 -->
+                    <div class="document-container">
+                        <div class="document-inner">
+                            <div class="header-title">DETAIL SPESIFIKASI MASTER SAMPEL</div>
+
+                            <div class="top-section">
+                                <div class="image-box" id="box-gambar-produk">
+                                    <img id="preview-gambar-produk" class="image-preview" alt="Gambar Produk">
+                                    <div class="upload-controls" style="position: absolute; bottom: 14px; display: flex; gap: 6px; align-items: center;">
+                                        <button class="btn-add-gambar-pill" id="btn-upload-produk" onclick="document.getElementById('input-gambar-produk').click()">+ Masukkan Gambar</button>
+                                        <button class="btn-remove" id="btn-remove-produk" onclick="removeImage('preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk', 'input-gambar-produk')">Hapus</button>
+                                    </div>
+                                    <input type="file" id="input-gambar-produk" class="hidden-input" accept="image/*" onchange="previewImage(this, 'preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk')">
                                 </div>
-                                <input type="file" id="input-gambar-produk" class="hidden-input" accept="image/*" onchange="previewImage(this, 'preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk')">
-                            </div>
 
-                            <div class="spec-container">
-                                <table class="spec-table">
-                                    <!-- Baris 1: KODE BARANG | NAMA BARANG -->
-                                    <tr>
-                                        <td class="spec-label" style="width: 19%;">KODE BARANG :</td>
-                                        <td class="spec-input-cell" style="width: 24%;"><input type="text" id="input-kode-barang" placeholder="..."></td>
-                                        <td class="spec-label" style="width: 19%;">NAMA BARANG :</td>
-                                        <td class="spec-input-cell" style="width: 38%;"><input type="text" id="input-nama-barang" placeholder="..."></td>
-                                    </tr>
-                                    <!-- Baris 2: RANGKA | ANYAM -->
-                                    <tr>
-                                        <td class="spec-label">RANGKA :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-rangka" placeholder="..."></td>
-                                        <td class="spec-label">ANYAM :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-anyam" placeholder="..."></td>
-                                    </tr>
-                                    <!-- Baris 3: DEKOR | BEBEDAN -->
-                                    <tr>
-                                        <td class="spec-label">DEKOR :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-dekor" placeholder="..."></td>
-                                        <td class="spec-label">BEBEDAN :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-bebedan" placeholder="..."></td>
-                                    </tr>
-                                    <!-- Baris 4: BERAT (kg) [Rangka | Anyam] | BERAT NW/GW [NW | GW] -->
-                                    <tr>
-                                        <td class="spec-label">BERAT (kg) :</td>
-                                        <td class="spec-input-cell" style="padding: 0 8px;">
-                                            <div class="split-pair-input">
-                                                <input type="text" id="input-berat-brutto" placeholder="Rangka">
-                                                <input type="text" id="input-berat-netto" placeholder="Anyam">
-                                            </div>
-                                        </td>
-                                        <td class="spec-label">BERAT NW/GW :</td>
-                                        <td class="spec-input-cell" style="padding: 0 10px;">
-                                            <div class="split-pair-input">
-                                                <input type="text" id="input-berat-nw" placeholder="NW">
-                                                <input type="text" id="input-berat-gw" placeholder="GW">
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <!-- Baris 5: KODE BUYER | DIMENSI (cm) [W | D | H] -->
-                                    <tr>
-                                        <td class="spec-label">KODE BUYER :</td>
-                                        <td class="spec-input-cell"><input type="text" id="input-kode-buyer" placeholder="..."></td>
-                                        <td class="spec-label">DIMENSI (cm) :</td>
-                                        <td class="spec-input-cell" style="padding: 0;">
-                                            <div class="split-triple-input">
-                                                <input type="text" id="input-dimensi-w" placeholder="W">
-                                                <input type="text" id="input-dimensi-d" placeholder="D">
-                                                <input type="text" id="input-dimensi-h" placeholder="H">
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="drawing-section grid-bg" id="box-spek-drawing" title="Klik Upload, seret file (Drag & Drop), atau tekan Ctrl+V / Cmd+V untuk paste gambar">
-                            <div class="drawing-preview-wrapper" id="drawing-wrapper">
-                                <img id="preview-spek-drawing" class="drawing-preview" alt="Spek Drawing">
-                            </div>
-                            <div class="drawing-drop-hint">Drag &amp; Drop atau Paste (Ctrl+V) gambar drawing</div>
-                            <div class="drawing-controls">
-                                <button class="btn-ctrl" id="btn-upload-drawing" onclick="document.getElementById('input-spek-drawing').click()">+ Upload Spek Drawing</button>
-                                <button class="btn-ctrl btn-ctrl-secondary" id="btn-zoom-in" onclick="zoomDrawing(0.15)" style="display: none;">🔍 +</button>
-                                <button class="btn-ctrl btn-ctrl-secondary" id="btn-zoom-out" onclick="zoomDrawing(-0.15)" style="display: none;">🔍 -</button>
-                                <button class="btn-ctrl btn-ctrl-secondary" id="btn-fullscreen" onclick="openFullscreenModal()" style="display: none;">⛶ Full</button>
-                                <button class="btn-remove" id="btn-remove-drawing" onclick="removeImage('preview-spek-drawing', 'btn-upload-drawing', 'btn-remove-drawing', 'input-spek-drawing')">Hapus</button>
-                            </div>
-                            <input type="file" id="input-spek-drawing" class="hidden-input" accept="image/*" onchange="previewImage(this, 'preview-spek-drawing', 'btn-upload-drawing', 'btn-remove-drawing', true)">
-                        </div>
-
-                        <div class="bottom-section">
-                            <div class="catatan-box">
-                                <div class="catatan-header">CATATAN PENTING !</div>
-                                <table class="catatan-table">
-                                    <tr><td class="catatan-num">1.</td><td><input type="text" id="catatan-1" placeholder="..."></td></tr>
-                                    <tr><td class="catatan-num">2.</td><td><input type="text" id="catatan-2" placeholder="..."></td></tr>
-                                    <tr><td class="catatan-num">3.</td><td><input type="text" id="catatan-3" placeholder="..."></td></tr>
-                                    <tr><td class="catatan-num">4.</td><td><input type="text" id="catatan-4" placeholder="..."></td></tr>
-                                    <tr><td class="catatan-num">5.</td><td><input type="text" id="catatan-5" placeholder="..."></td></tr>
-                                    <tr><td class="catatan-num">6.</td><td><input type="text" id="catatan-6" placeholder="..."></td></tr>
-                                </table>
-                            </div>
-
-                            <div class="approval-box">
-                                <div class="approval-header">APPROVAL</div>
-                                <table class="approval-table">
-                                    <thead>
+                                <div class="spec-container">
+                                    <table class="spec-table">
+                                        <!-- Baris 1: KODE BARANG | NAMA BARANG -->
                                         <tr>
-                                            <th style="width: 20%;">QC BUYER</th>
-                                            <th style="width: 20%;">MGR. PRODUKSI</th>
-                                            <th style="width: 20%;">R&D</th>
-                                            <th style="width: 20%;">Q.A</th>
-                                            <th style="width: 20%;">MARKETING</th>
+                                            <td class="spec-label" style="width: 19%;">KODE BARANG :</td>
+                                            <td class="spec-input-cell" style="width: 24%;"><input type="text" id="input-kode-barang" placeholder="..."></td>
+                                            <td class="spec-label" style="width: 19%;">NAMA BARANG :</td>
+                                            <td class="spec-input-cell" style="width: 38%;"><input type="text" id="input-nama-barang" placeholder="..."></td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
+                                        <!-- Baris 2: RANGKA | ANYAM -->
                                         <tr>
-                                            <td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td>
+                                            <td class="spec-label">RANGKA :</td>
+                                            <td class="spec-input-cell"><input type="text" id="input-rangka" placeholder="..."></td>
+                                            <td class="spec-label">ANYAM :</td>
+                                            <td class="spec-input-cell"><input type="text" id="input-anyam" placeholder="..."></td>
                                         </tr>
+                                        <!-- Baris 3: DEKOR | BEBEDAN -->
                                         <tr>
-                                            <td><input type="text" id="appr-qc" placeholder="Nama" style="text-align: center; width: 100%; border: none;"></td>
-                                            <td><input type="text" id="appr-mgr" value="Erry K.M" style="text-align: center; width: 100%; border: none; font-weight: 600;"></td>
-                                            <td><input type="text" id="appr-rd" value="A. Syarief" style="text-align: center; width: 100%; border: none; font-weight: 600;"></td>
-                                            <td><input type="text" id="appr-qa" value="Rahman. H" style="text-align: center; width: 100%; border: none; font-weight: 600;"></td>
-                                            <td><input type="text" id="appr-mkt" placeholder="Nama" style="text-align: center; width: 100%; border: none;"></td>
+                                            <td class="spec-label">DEKOR :</td>
+                                            <td class="spec-input-cell"><input type="text" id="input-dekor" placeholder="..."></td>
+                                            <td class="spec-label">BEBEDAN :</td>
+                                            <td class="spec-input-cell"><input type="text" id="input-bebedan" placeholder="..."></td>
                                         </tr>
-                                    </tbody>
-                                </table>
-                                <div class="approval-footer">
-                                    APPROVAL DATE : <input type="date" id="approval-date" style="border: none; background: transparent; font-size: 9px; font-weight: 600;">
+                                        <!-- Baris 4: BERAT (kg) [Rangka | Anyam] | BERAT NW/GW [NW | GW] -->
+                                        <tr>
+                                            <td class="spec-label">BERAT (kg) :</td>
+                                            <td class="spec-input-cell" style="padding: 0 8px;">
+                                                <div class="split-pair-input">
+                                                    <input type="text" id="input-berat-brutto" placeholder="Rangka">
+                                                    <input type="text" id="input-berat-netto" placeholder="Anyam">
+                                                </div>
+                                            </td>
+                                            <td class="spec-label">BERAT NW/GW :</td>
+                                            <td class="spec-input-cell" style="padding: 0 10px;">
+                                                <div class="split-pair-input">
+                                                    <input type="text" id="input-berat-nw" placeholder="NW">
+                                                    <input type="text" id="input-berat-gw" placeholder="GW">
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- Baris 5: KODE BUYER | DIMENSI (cm) [W | D | H] -->
+                                        <tr>
+                                            <td class="spec-label">KODE BUYER :</td>
+                                            <td class="spec-input-cell"><input type="text" id="input-kode-buyer" placeholder="..."></td>
+                                            <td class="spec-label">DIMENSI (cm) :</td>
+                                            <td class="spec-input-cell" style="padding: 0;">
+                                                <div class="split-triple-input">
+                                                    <input type="text" id="input-dimensi-w" placeholder="W">
+                                                    <input type="text" id="input-dimensi-d" placeholder="D">
+                                                    <input type="text" id="input-dimensi-h" placeholder="H">
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="drawing-section grid-bg" id="box-spek-drawing" title="Klik Upload, seret file (Drag & Drop), atau tekan Ctrl+V / Cmd+V untuk paste gambar">
+                                <div class="drawing-preview-wrapper" id="drawing-wrapper">
+                                    <img id="preview-spek-drawing" class="drawing-preview" alt="Spek Drawing">
+                                </div>
+                                <div class="drawing-drop-hint">Drag &amp; Drop atau Paste (Ctrl+V) gambar drawing</div>
+                                <div class="drawing-controls">
+                                    <button class="btn-ctrl" id="btn-upload-drawing" onclick="document.getElementById('input-spek-drawing').click()">+ Upload Spek Drawing</button>
+                                    <button class="btn-ctrl btn-ctrl-secondary" id="btn-zoom-in" onclick="zoomDrawing(0.15)" style="display: none;">🔍 +</button>
+                                    <button class="btn-ctrl btn-ctrl-secondary" id="btn-zoom-out" onclick="zoomDrawing(-0.15)" style="display: none;">🔍 -</button>
+                                    <button class="btn-ctrl btn-ctrl-secondary" id="btn-fullscreen" onclick="openFullscreenModal()" style="display: none;">⛶ Full</button>
+                                    <button class="btn-remove" id="btn-remove-drawing" onclick="removeImage('preview-spek-drawing', 'btn-upload-drawing', 'btn-remove-drawing', 'input-spek-drawing')">Hapus</button>
+                                </div>
+                                <input type="file" id="input-spek-drawing" class="hidden-input" accept="image/*" onchange="previewImage(this, 'preview-spek-drawing', 'btn-upload-drawing', 'btn-remove-drawing', true)">
+                            </div>
+
+                            <div class="bottom-section">
+                                <div class="catatan-box">
+                                    <div class="catatan-header">CATATAN PENTING !</div>
+                                    <table class="catatan-table">
+                                        <tr><td class="catatan-num">1.</td><td><input type="text" id="catatan-1" placeholder="..."></td></tr>
+                                        <tr><td class="catatan-num">2.</td><td><input type="text" id="catatan-2" placeholder="..."></td></tr>
+                                        <tr><td class="catatan-num">3.</td><td><input type="text" id="catatan-3" placeholder="..."></td></tr>
+                                        <tr><td class="catatan-num">4.</td><td><input type="text" id="catatan-4" placeholder="..."></td></tr>
+                                        <tr><td class="catatan-num">5.</td><td><input type="text" id="catatan-5" placeholder="..."></td></tr>
+                                        <tr><td class="catatan-num">6.</td><td><input type="text" id="catatan-6" placeholder="..."></td></tr>
+                                    </table>
+                                </div>
+
+                                <div class="approval-box">
+                                    <div class="approval-header">APPROVAL</div>
+                                    <table class="approval-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 20%;">QC BUYER</th>
+                                                <th style="width: 20%;">MGR. PRODUKSI</th>
+                                                <th style="width: 20%;">R&D</th>
+                                                <th style="width: 20%;">Q.A</th>
+                                                <th style="width: 20%;">MARKETING</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td>
+                                            </tr>
+                                            <tr>
+                                                <td><input type="text" id="appr-qc" placeholder="Nama" style="text-align: center; width: 100%; border: none;"></td>
+                                                <td><input type="text" id="appr-mgr" value="Erry K.M" style="text-align: center; width: 100%; border: none; font-weight: 600;"></td>
+                                                <td><input type="text" id="appr-rd" value="A. Syarief" style="text-align: center; width: 100%; border: none; font-weight: 600;"></td>
+                                                <td><input type="text" id="appr-qa" value="Rahman. H" style="text-align: center; width: 100%; border: none; font-weight: 600;"></td>
+                                                <td><input type="text" id="appr-mkt" placeholder="Nama" style="text-align: center; width: 100%; border: none;"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <div class="approval-footer">
+                                        APPROVAL DATE : <input type="date" id="approval-date" style="border: none; background: transparent; font-size: 9px; font-weight: 600;">
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- HALAMAN 2 -->
-                <div class="document-container">
-                    <div class="document-inner">
-                        <div class="header-title">TAMBAHAN SPESIFIKASI SAMPEL</div>
+                    <!-- HALAMAN 2 -->
+                    <div class="document-container">
+                        <div class="document-inner">
+                            <div class="header-title">TAMBAHAN SPESIFIKASI SAMPEL</div>
 
-                        <div class="page2-body">
-                            <!-- 1. SAMPLE PREVIEW SECTION -->
-                            <div class="sub-header-title"><input type="text" id="title-sec-1" class="sub-header-input" value="1. SAMPLE PREVIEW"></div>
-                            <div class="grid-3-col">
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-sp-depan" class="image-preview" alt="Gambar 1">
-                                        <div class="upload-controls">
-                                            <button class="btn-ctrl" id="btn-up-sp-depan" onclick="document.getElementById('input-sp-depan').click()">+ Gambar</button>
-                                            <button class="btn-remove" id="btn-rm-sp-depan" onclick="removeImage('prev-sp-depan', 'btn-up-sp-depan', 'btn-rm-sp-depan', 'input-sp-depan')">Hapus</button>
+                            <div class="page2-body">
+                                <!-- 1. SAMPLE PREVIEW SECTION -->
+                                <div class="sub-header-title"><input type="text" id="title-sec-1" class="sub-header-input" value="1. SAMPLE PREVIEW"></div>
+                                <div class="grid-3-col">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-sp-depan" class="image-preview" alt="Gambar 1">
+                                            <div class="upload-controls">
+                                                <button class="btn-ctrl" id="btn-up-sp-depan" onclick="document.getElementById('input-sp-depan').click()">+ Gambar</button>
+                                                <button class="btn-remove" id="btn-rm-sp-depan" onclick="removeImage('prev-sp-depan', 'btn-up-sp-depan', 'btn-rm-sp-depan', 'input-sp-depan')">Hapus</button>
+                                            </div>
+                                            <input type="file" id="input-sp-depan" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-sp-depan', 'btn-up-sp-depan', 'btn-rm-sp-depan')">
                                         </div>
-                                        <input type="file" id="input-sp-depan" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-sp-depan', 'btn-up-sp-depan', 'btn-rm-sp-depan')">
+                                        <div class="photo-card-desc"><input type="text" id="desc-sp-depan" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-sp-depan" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-sp-side" class="image-preview" alt="Gambar 2">
-                                        <div class="upload-controls">
-                                            <button class="btn-ctrl" id="btn-up-sp-side" onclick="document.getElementById('input-sp-side').click()">+ Gambar</button>
-                                            <button class="btn-remove" id="btn-rm-sp-side" onclick="removeImage('prev-sp-side', 'btn-up-sp-side', 'btn-rm-sp-side', 'input-sp-side')">Hapus</button>
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-sp-side" class="image-preview" alt="Gambar 2">
+                                            <div class="upload-controls">
+                                                <button class="btn-ctrl" id="btn-up-sp-side" onclick="document.getElementById('input-sp-side').click()">+ Gambar</button>
+                                                <button class="btn-remove" id="btn-rm-sp-side" onclick="removeImage('prev-sp-side', 'btn-up-sp-side', 'btn-rm-sp-side', 'input-sp-side')">Hapus</button>
+                                            </div>
+                                            <input type="file" id="input-sp-side" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-sp-side', 'btn-up-sp-side', 'btn-rm-sp-side')">
                                         </div>
-                                        <input type="file" id="input-sp-side" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-sp-side', 'btn-up-sp-side', 'btn-rm-sp-side')">
+                                        <div class="photo-card-desc"><input type="text" id="desc-sp-side" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-sp-side" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-sp-back" class="image-preview" alt="Gambar 3">
-                                        <div class="upload-controls">
-                                            <button class="btn-ctrl" id="btn-up-sp-back" onclick="document.getElementById('input-sp-back').click()">+ Gambar</button>
-                                            <button class="btn-remove" id="btn-rm-sp-back" onclick="removeImage('prev-sp-back', 'btn-up-sp-back', 'btn-rm-sp-back', 'input-sp-back')">Hapus</button>
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-sp-back" class="image-preview" alt="Gambar 3">
+                                            <div class="upload-controls">
+                                                <button class="btn-ctrl" id="btn-up-sp-back" onclick="document.getElementById('input-sp-back').click()">+ Gambar</button>
+                                                <button class="btn-remove" id="btn-rm-sp-back" onclick="removeImage('prev-sp-back', 'btn-up-sp-back', 'btn-rm-sp-back', 'input-sp-back')">Hapus</button>
+                                            </div>
+                                            <input type="file" id="input-sp-back" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-sp-back', 'btn-up-sp-back', 'btn-rm-sp-back')">
                                         </div>
-                                        <input type="file" id="input-sp-back" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-sp-back', 'btn-up-sp-back', 'btn-rm-sp-back')">
+                                        <div class="photo-card-desc"><input type="text" id="desc-sp-back" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-sp-back" placeholder="Keterangan..."></div>
                                 </div>
-                            </div>
 
-                            <!-- 2. AKSESORIS SECTION -->
-                            <div class="sub-header-title"><input type="text" id="title-sec-2" class="sub-header-input" value="2. AKSESORIS"></div>
-                            <div class="grid-3-col">
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-aks-1" class="image-preview" alt="Aksesoris 1">
-                                        <div class="upload-controls">
-                                            <button class="btn-ctrl" id="btn-up-aks-1" onclick="document.getElementById('input-aks-1').click()">+ Gambar</button>
-                                            <button class="btn-remove" id="btn-rm-aks-1" onclick="removeImage('prev-aks-1', 'btn-up-aks-1', 'btn-rm-aks-1', 'input-aks-1')">Hapus</button>
+                                <!-- 2. AKSESORIS SECTION -->
+                                <div class="sub-header-title"><input type="text" id="title-sec-2" class="sub-header-input" value="2. AKSESORIS"></div>
+                                <div class="grid-3-col">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-aks-1" class="image-preview" alt="Aksesoris 1">
+                                            <div class="upload-controls">
+                                                <button class="btn-ctrl" id="btn-up-aks-1" onclick="document.getElementById('input-aks-1').click()">+ Gambar</button>
+                                                <button class="btn-remove" id="btn-rm-aks-1" onclick="removeImage('prev-aks-1', 'btn-up-aks-1', 'btn-rm-aks-1', 'input-aks-1')">Hapus</button>
+                                            </div>
+                                            <input type="file" id="input-aks-1" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-aks-1', 'btn-up-aks-1', 'btn-rm-aks-1')">
                                         </div>
-                                        <input type="file" id="input-aks-1" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-aks-1', 'btn-up-aks-1', 'btn-rm-aks-1')">
+                                        <div class="photo-card-desc"><input type="text" id="desc-aks-1" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-aks-1" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-aks-2" class="image-preview" alt="Aksesoris 2">
-                                        <div class="upload-controls">
-                                            <button class="btn-ctrl" id="btn-up-aks-2" onclick="document.getElementById('input-aks-2').click()">+ Gambar</button>
-                                            <button class="btn-remove" id="btn-rm-aks-2" onclick="removeImage('prev-aks-2', 'btn-up-aks-2', 'btn-rm-aks-2', 'input-aks-2')">Hapus</button>
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-aks-2" class="image-preview" alt="Aksesoris 2">
+                                            <div class="upload-controls">
+                                                <button class="btn-ctrl" id="btn-up-aks-2" onclick="document.getElementById('input-aks-2').click()">+ Gambar</button>
+                                                <button class="btn-remove" id="btn-rm-aks-2" onclick="removeImage('prev-aks-2', 'btn-up-aks-2', 'btn-rm-aks-2', 'input-aks-2')">Hapus</button>
+                                            </div>
+                                            <input type="file" id="input-aks-2" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-aks-2', 'btn-up-aks-2', 'btn-rm-aks-2')">
                                         </div>
-                                        <input type="file" id="input-aks-2" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-aks-2', 'btn-up-aks-2', 'btn-rm-aks-2')">
+                                        <div class="photo-card-desc"><input type="text" id="desc-aks-2" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-aks-2" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-aks-3" class="image-preview" alt="Aksesoris 3">
-                                        <div class="upload-controls">
-                                            <button class="btn-ctrl" id="btn-up-aks-3" onclick="document.getElementById('input-aks-3').click()">+ Gambar</button>
-                                            <button class="btn-remove" id="btn-rm-aks-3" onclick="removeImage('prev-aks-3', 'btn-up-aks-3', 'btn-rm-aks-3', 'input-aks-3')">Hapus</button>
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-aks-3" class="image-preview" alt="Aksesoris 3">
+                                            <div class="upload-controls">
+                                                <button class="btn-ctrl" id="btn-up-aks-3" onclick="document.getElementById('input-aks-3').click()">+ Gambar</button>
+                                                <button class="btn-remove" id="btn-rm-aks-3" onclick="removeImage('prev-aks-3', 'btn-up-aks-3', 'btn-rm-aks-3', 'input-aks-3')">Hapus</button>
+                                            </div>
+                                            <input type="file" id="input-aks-3" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-aks-3', 'btn-up-aks-3', 'btn-rm-aks-3')">
                                         </div>
-                                        <input type="file" id="input-aks-3" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-aks-3', 'btn-up-aks-3', 'btn-rm-aks-3')">
+                                        <div class="photo-card-desc"><input type="text" id="desc-aks-3" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-aks-3" placeholder="Keterangan..."></div>
                                 </div>
-                            </div>
 
-                            <!-- 3. PACKAGING / LABELING SECTION -->
-                            <div class="sub-header-title"><input type="text" id="title-sec-3" class="sub-header-input" value="3. PACKAGING / LABELING"></div>
-                            <div class="grid-3-col">
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-pkg-1" class="image-preview" alt="Pkg 1">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-1" onclick="document.getElementById('input-pkg-1').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-1" onclick="removeImage('prev-pkg-1', 'btn-up-pkg-1', 'btn-rm-pkg-1', 'input-pkg-1')">Hapus</button></div>
-                                        <input type="file" id="input-pkg-1" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-1', 'btn-up-pkg-1', 'btn-rm-pkg-1')">
+                                <!-- 3. PACKAGING / LABELING SECTION -->
+                                <div class="sub-header-title"><input type="text" id="title-sec-3" class="sub-header-input" value="3. PACKAGING / LABELING"></div>
+                                <div class="grid-3-col">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-pkg-1" class="image-preview" alt="Pkg 1">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-1" onclick="document.getElementById('input-pkg-1').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-1" onclick="removeImage('prev-pkg-1', 'btn-up-pkg-1', 'btn-rm-pkg-1', 'input-pkg-1')">Hapus</button></div>
+                                            <input type="file" id="input-pkg-1" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-1', 'btn-up-pkg-1', 'btn-rm-pkg-1')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-pkg-1" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-pkg-1" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-pkg-2" class="image-preview" alt="Pkg 2">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-2" onclick="document.getElementById('input-pkg-2').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-2" onclick="removeImage('prev-pkg-2', 'btn-up-pkg-2', 'btn-rm-pkg-2', 'input-pkg-2')">Hapus</button></div>
-                                        <input type="file" id="input-pkg-2" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-2', 'btn-up-pkg-2', 'btn-rm-pkg-2')">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-pkg-2" class="image-preview" alt="Pkg 2">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-2" onclick="document.getElementById('input-pkg-2').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-2" onclick="removeImage('prev-pkg-2', 'btn-up-pkg-2', 'btn-rm-pkg-2', 'input-pkg-2')">Hapus</button></div>
+                                            <input type="file" id="input-pkg-2" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-2', 'btn-up-pkg-2', 'btn-rm-pkg-2')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-pkg-2" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-pkg-2" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-pkg-3" class="image-preview" alt="Pkg 3">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-3" onclick="document.getElementById('input-pkg-3').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-3" onclick="removeImage('prev-pkg-3', 'btn-up-pkg-3', 'btn-rm-pkg-3', 'input-pkg-3')">Hapus</button></div>
-                                        <input type="file" id="input-pkg-3" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-3', 'btn-up-pkg-3', 'btn-rm-pkg-3')">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-pkg-3" class="image-preview" alt="Pkg 3">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-3" onclick="document.getElementById('input-pkg-3').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-3" onclick="removeImage('prev-pkg-3', 'btn-up-pkg-3', 'btn-rm-pkg-3', 'input-pkg-3')">Hapus</button></div>
+                                            <input type="file" id="input-pkg-3" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-3', 'btn-up-pkg-3', 'btn-rm-pkg-3')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-pkg-3" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-pkg-3" placeholder="Keterangan..."></div>
                                 </div>
-                            </div>
-                            <div class="grid-3-col">
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-pkg-4" class="image-preview" alt="Pkg 4">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-4" onclick="document.getElementById('input-pkg-4').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-4" onclick="removeImage('prev-pkg-4', 'btn-up-pkg-4', 'btn-rm-pkg-4', 'input-pkg-4')">Hapus</button></div>
-                                        <input type="file" id="input-pkg-4" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-4', 'btn-up-pkg-4', 'btn-rm-pkg-4')">
+                                <div class="grid-3-col">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-pkg-4" class="image-preview" alt="Pkg 4">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-4" onclick="document.getElementById('input-pkg-4').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-4" onclick="removeImage('prev-pkg-4', 'btn-up-pkg-4', 'btn-rm-pkg-4', 'input-pkg-4')">Hapus</button></div>
+                                            <input type="file" id="input-pkg-4" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-4', 'btn-up-pkg-4', 'btn-rm-pkg-4')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-pkg-4" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-pkg-4" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-pkg-5" class="image-preview" alt="Pkg 5">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-5" onclick="document.getElementById('input-pkg-5').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-5" onclick="removeImage('prev-pkg-5', 'btn-up-pkg-5', 'btn-rm-pkg-5', 'input-pkg-5')">Hapus</button></div>
-                                        <input type="file" id="input-pkg-5" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-5', 'btn-up-pkg-5', 'btn-rm-pkg-5')">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-pkg-5" class="image-preview" alt="Pkg 5">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-5" onclick="document.getElementById('input-pkg-5').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-5" onclick="removeImage('prev-pkg-5', 'btn-up-pkg-5', 'btn-rm-pkg-5', 'input-pkg-5')">Hapus</button></div>
+                                            <input type="file" id="input-pkg-5" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-5', 'btn-up-pkg-5', 'btn-rm-pkg-5')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-pkg-5" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-pkg-5" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card">
-                                    <div class="photo-card-img-container">
-                                        <img id="prev-pkg-6" class="image-preview" alt="Pkg 6">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-6" onclick="document.getElementById('input-pkg-6').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-6" onclick="removeImage('prev-pkg-6', 'btn-up-pkg-6', 'btn-rm-pkg-6', 'input-pkg-6')">Hapus</button></div>
-                                        <input type="file" id="input-pkg-6" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-6', 'btn-up-pkg-6', 'btn-rm-pkg-6')">
+                                    <div class="photo-card">
+                                        <div class="photo-card-img-container">
+                                            <img id="prev-pkg-6" class="image-preview" alt="Pkg 6">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-pkg-6" onclick="document.getElementById('input-pkg-6').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-pkg-6" onclick="removeImage('prev-pkg-6', 'btn-up-pkg-6', 'btn-rm-pkg-6', 'input-pkg-6')">Hapus</button></div>
+                                            <input type="file" id="input-pkg-6" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-pkg-6', 'btn-up-pkg-6', 'btn-rm-pkg-6')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-pkg-6" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-pkg-6" placeholder="Keterangan..."></div>
                                 </div>
-                            </div>
 
-                            <!-- 4. STACKING SECTION -->
-                            <div class="sub-header-title"><input type="text" id="title-sec-4" class="sub-header-input" value="4. STACKING"></div>
-                            <div class="grid-2-col" style="border-bottom: none;">
-                                <div class="photo-card stacking-card">
-                                    <div class="photo-card-img-container tall">
-                                        <img id="prev-stk-1" class="image-preview" alt="Stacking 1">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-stk-1" onclick="document.getElementById('input-stk-1').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-stk-1" onclick="removeImage('prev-stk-1', 'btn-up-stk-1', 'btn-rm-stk-1', 'input-stk-1')">Hapus</button></div>
-                                        <input type="file" id="input-stk-1" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-stk-1', 'btn-up-stk-1', 'btn-rm-stk-1')">
+                                <!-- 4. STACKING SECTION -->
+                                <div class="sub-header-title"><input type="text" id="title-sec-4" class="sub-header-input" value="4. STACKING"></div>
+                                <div class="grid-2-col" style="border-bottom: none;">
+                                    <div class="photo-card stacking-card">
+                                        <div class="photo-card-img-container tall">
+                                            <img id="prev-stk-1" class="image-preview" alt="Stacking 1">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-stk-1" onclick="document.getElementById('input-stk-1').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-stk-1" onclick="removeImage('prev-stk-1', 'btn-up-stk-1', 'btn-rm-stk-1', 'input-stk-1')">Hapus</button></div>
+                                            <input type="file" id="input-stk-1" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-stk-1', 'btn-up-stk-1', 'btn-rm-stk-1')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-stk-1" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-stk-1" placeholder="Keterangan..."></div>
-                                </div>
-                                <div class="photo-card stacking-card">
-                                    <div class="photo-card-img-container tall">
-                                        <img id="prev-stk-2" class="image-preview" alt="Stacking 2">
-                                        <div class="upload-controls"><button class="btn-ctrl" id="btn-up-stk-2" onclick="document.getElementById('input-stk-2').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-stk-2" onclick="removeImage('prev-stk-2', 'btn-up-stk-2', 'btn-rm-stk-2', 'input-stk-2')">Hapus</button></div>
-                                        <input type="file" id="input-stk-2" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-stk-2', 'btn-up-stk-2', 'btn-rm-stk-2')">
+                                    <div class="photo-card stacking-card">
+                                        <div class="photo-card-img-container tall">
+                                            <img id="prev-stk-2" class="image-preview" alt="Stacking 2">
+                                            <div class="upload-controls"><button class="btn-ctrl" id="btn-up-stk-2" onclick="document.getElementById('input-stk-2').click()">+ Gambar</button><button class="btn-remove" id="btn-rm-stk-2" onclick="removeImage('prev-stk-2', 'btn-up-stk-2', 'btn-rm-stk-2', 'input-stk-2')">Hapus</button></div>
+                                            <input type="file" id="input-stk-2" class="hidden-input" accept="image/*" onchange="previewImage(this, 'prev-stk-2', 'btn-up-stk-2', 'btn-rm-stk-2')">
+                                        </div>
+                                        <div class="photo-card-desc"><input type="text" id="desc-stk-2" placeholder="Keterangan..."></div>
                                     </div>
-                                    <div class="photo-card-desc"><input type="text" id="desc-stk-2" placeholder="Keterangan..."></div>
                                 </div>
                             </div>
                         </div>
@@ -1390,6 +1686,30 @@
         </div>
     </main>
 
+    <!-- BOTTOM NAVIGATION BAR KHUSUS HP ANDROID -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Cepat HP">
+        <button class="bottom-nav-item" onclick="scrollToSection('form-section')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Form
+        </button>
+        <button class="bottom-nav-item" onclick="createNewSample()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Baru
+        </button>
+        <button class="bottom-nav-item primary-action" onclick="saveCurrentData()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            Simpan
+        </button>
+        <button class="bottom-nav-item" onclick="downloadPDF()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            PDF
+        </button>
+        <button class="bottom-nav-item" onclick="scrollToSection('list-section')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+            Daftar
+        </button>
+    </nav>
+
     <div class="modal-overlay" id="imageModal" onclick="closeFullscreenModal()">
         <span class="modal-close" onclick="closeFullscreenModal()">&times;</span>
         <img class="modal-content" id="modalImg" src="" alt="Fullscreen Drawing">
@@ -1403,6 +1723,52 @@
             const fallback = document.getElementById('brand-logo-fallback');
             if (fallback) fallback.style.display = 'flex';
         }
+
+        /* KONTROL SIDEBAR DRAWER DI HP ANDROID */
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('erp-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('active');
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('erp-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('active');
+        }
+
+        /* AUTO-SCALE LEMBAR A4 AGAR PAS DI LAYAR HP ANDROID TANPA MERUSAK LAYOUT CETAK */
+        function adjustDocumentScale() {
+            const viewport = document.getElementById('pdf-scale-viewport');
+            const wrapper = document.getElementById('pdf-wrapper');
+            if (!viewport || !wrapper) return;
+
+            if (document.body.classList.contains('exporting-pdf')) {
+                wrapper.style.transform = 'none';
+                viewport.style.height = 'auto';
+                return;
+            }
+
+            // Reset sementara untuk mengukur lebar aktual 210mm dalam piksel
+            wrapper.style.transform = 'scale(1)';
+            const docWidth = wrapper.offsetWidth;
+            const docHeight = wrapper.offsetHeight;
+            const availableWidth = viewport.clientWidth;
+
+            if (availableWidth > 0 && availableWidth < docWidth) {
+                const scale = availableWidth / docWidth;
+                wrapper.style.transform = `scale(${scale})`;
+                viewport.style.height = `${Math.ceil(docHeight * scale)}px`;
+            } else {
+                wrapper.style.transform = 'scale(1)';
+                viewport.style.height = 'auto';
+            }
+        }
+
+        window.addEventListener('resize', adjustDocumentScale);
+        window.addEventListener('orientationchange', () => setTimeout(adjustDocumentScale, 150));
 
         let db;
         const dbName = "SaeHomeMasterDB";
@@ -1476,6 +1842,7 @@
             }
 
             listContainer.addEventListener('mouseover', function(e) {
+                if (window.innerWidth <= 960) return; // Nonaktifkan hover popup di layar sentuh HP
                 const thumbImg = e.target.closest('.sample-thumb-box img');
                 if (!thumbImg || !thumbImg.src) return;
 
@@ -1496,6 +1863,15 @@
                     popup.style.display = 'none';
                     popupImg.src = '';
                     popupCaption.textContent = '';
+                }
+            });
+
+            // Ketuk thumbnail di HP untuk melihat gambar layar penuh
+            listContainer.addEventListener('click', function(e) {
+                const thumbImg = e.target.closest('.sample-thumb-box img');
+                if (thumbImg && thumbImg.src) {
+                    document.getElementById('modalImg').src = thumbImg.src;
+                    document.getElementById('imageModal').style.display = 'flex';
                 }
             });
         }
@@ -1603,8 +1979,6 @@
                 }
 
                 if (!imageBlob) return;
-
-                // Jika sedang mengetik di input teks dan tidak berada di area drawing, biarkan perilaku normal input
                 if (isTextField && !drawingBox.contains(activeEl)) return;
 
                 e.preventDefault();
@@ -1626,6 +2000,7 @@
                 brandLogoImg.src = LOGO_FILE;
             }
 
+            adjustDocumentScale();
             initSampleHoverZoom();
             initDrawingDropAndPaste();
 
@@ -1634,13 +2009,17 @@
                 fetchSavedData();
             } catch (err) {
                 console.error("Gagal menginisialisasi IndexedDB:", err);
-                showToast("Gagal memuat database lokal komputer", true);
+                showToast("Gagal memuat database lokal perangkat", true);
             }
         };
 
         function scrollToSection(id) {
             const el = document.getElementById(id);
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            if (el) {
+                const offset = window.innerWidth <= 960 ? 64 : 16;
+                const y = el.getBoundingClientRect().top + window.scrollY - offset;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
         }
 
         function showToast(message, isError = false) {
@@ -1737,8 +2116,9 @@
             savedPlaceholders.forEach(item => item.el.setAttribute('placeholder', ''));
 
             document.body.classList.add('exporting-pdf');
+            adjustDocumentScale();
 
-            await new Promise(resolve => setTimeout(resolve, 150));
+            await new Promise(resolve => setTimeout(resolve, 180));
 
             const kodeBarang = document.getElementById('input-kode-barang').value.trim() || 'TanpaKode';
             const namaBarang = document.getElementById('input-nama-barang').value.trim() || 'Sampel';
@@ -1756,7 +2136,7 @@
                     useCORS: true, 
                     logging: false,
                     scrollY: 0,
-                    windowWidth: document.documentElement.scrollWidth
+                    windowWidth: 1200
                 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                 pagebreak: { mode: ['css', 'legacy'] }
@@ -1771,6 +2151,7 @@
             } finally {
                 savedPlaceholders.forEach(item => item.el.setAttribute('placeholder', item.placeholder));
                 document.body.classList.remove('exporting-pdf');
+                adjustDocumentScale();
                 window.scrollTo(0, currentScrollY);
                 btnPdf.innerText = '📥 Download PDF';
                 btnPdf.disabled = false;
@@ -1959,7 +2340,7 @@
 
             if (pageRecords.length === 0) {
                 listContainer.innerHTML = `
-                    <div class="sample-list-card" style="justify-content: center; color: var(--text-muted); padding: 28px;">
+                    <div class="sample-list-card" style="justify-content: center; text-align: center; color: var(--text-muted); padding: 28px;">
                         Belum ada data master sampel tersimpan di perangkat ini.
                     </div>
                 `;
@@ -1989,7 +2370,7 @@
                 card.innerHTML = `
                     <div class="sample-card-left">
                         <div class="sample-thumb-box">${imgThumb}</div>
-                        <div>
+                        <div class="sample-info-wrap">
                             <div class="sample-info-title">${titleText}</div>
                             <div class="sample-info-meta">${dimFormatted} · Disimpan ${tglSimpan}</div>
                         </div>
@@ -2135,7 +2516,7 @@
         }
 
         async function deleteRecord(id) {
-            if (!confirm('Apakah Anda yakin ingin menghapus data ini dari komputer?')) return;
+            if (!confirm('Apakah Anda yakin ingin menghapus data ini dari perangkat?')) return;
 
             const transaction = db.transaction([storeName], "readwrite");
             const store = transaction.objectStore(storeName);
@@ -2176,7 +2557,7 @@
                     const importedData = JSON.parse(e.target.result);
                     if (!Array.isArray(importedData)) throw new Error('Format file JSON tidak valid.');
 
-                    if (!confirm(`Ditemukan ${importedData.length} data dalam file backup. Gabungkan/timpa ke komputer ini?`)) {
+                    if (!confirm(`Ditemukan ${importedData.length} data dalam file backup. Gabungkan/timpa ke perangkat ini?`)) {
                         input.value = '';
                         return;
                     }
@@ -2189,7 +2570,7 @@
                     }
 
                     transaction.oncomplete = () => {
-                        showToast(`Berhasil merestore ${importedData.length} data ke komputer!`);
+                        showToast(`Berhasil merestore ${importedData.length} data ke perangkat!`);
                         fetchSavedData();
                         input.value = '';
                     };
