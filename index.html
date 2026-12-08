@@ -573,10 +573,30 @@
         background-color: #ffffff; 
         padding: 8px; 
         overflow: hidden; 
+        transition: background-color 0.2s ease, outline-color 0.2s ease;
     }
     .drawing-section.grid-bg { 
         background-size: 20px 20px; 
         background-image: linear-gradient(to right, #f5f2ea 1px, transparent 1px), linear-gradient(to bottom, #f5f2ea 1px, transparent 1px); 
+    }
+    .drawing-section.drag-over {
+        background-color: #f4f8e8;
+        outline: 2.5px dashed var(--olive-green);
+        outline-offset: -6px;
+    }
+    .drawing-drop-hint {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: var(--text-light);
+        background: rgba(255, 255, 255, 0.88);
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-warm);
+        pointer-events: none;
+        z-index: 5;
     }
     .drawing-preview-wrapper { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; transition: transform 0.2s ease; }
     .drawing-preview { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
@@ -882,7 +902,8 @@
     .exporting-pdf .saved-data-container,
     .exporting-pdf #sample-hover-zoom-popup,
     .exporting-pdf .upload-controls, 
-    .exporting-pdf .drawing-controls { 
+    .exporting-pdf .drawing-controls,
+    .exporting-pdf .drawing-drop-hint { 
         display: none !important; 
     }
     .exporting-pdf .erp-main {
@@ -910,7 +931,7 @@
     @page { size: A4 portrait; margin: 0; }
     @media print {
         html, body { width: 210mm; padding: 0 !important; margin: 0 !important; background: #ffffff !important; display: block !important; }
-        .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
+        .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
         .erp-main { padding: 0 !important; margin: 0 !important; display: block !important; }
         #pdf-wrapper { gap: 0 !important; }
         .document-container { width: 204mm !important; height: 291mm !important; margin: 3mm auto !important; padding: 0 !important; border: none !important; box-shadow: none !important; page-break-after: always !important; }
@@ -1114,10 +1135,11 @@
                             </div>
                         </div>
 
-                        <div class="drawing-section grid-bg" id="box-spek-drawing">
+                        <div class="drawing-section grid-bg" id="box-spek-drawing" title="Klik Upload, seret file (Drag & Drop), atau tekan Ctrl+V / Cmd+V untuk paste gambar">
                             <div class="drawing-preview-wrapper" id="drawing-wrapper">
                                 <img id="preview-spek-drawing" class="drawing-preview" alt="Spek Drawing">
                             </div>
+                            <div class="drawing-drop-hint">Drag &amp; Drop atau Paste (Ctrl+V) gambar drawing</div>
                             <div class="drawing-controls">
                                 <button class="btn-ctrl" id="btn-upload-drawing" onclick="document.getElementById('input-spek-drawing').click()">+ Upload Spek Drawing</button>
                                 <button class="btn-ctrl btn-ctrl-secondary" id="btn-zoom-in" onclick="zoomDrawing(0.15)" style="display: none;">🔍 +</button>
@@ -1478,6 +1500,126 @@
             });
         }
 
+        function applyImageFile(file, previewId, uploadBtnId, removeBtnId, isDrawing = false, inputId = null) {
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('File harus berupa gambar (PNG, JPG, WebP, dll.)', true);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgElement = document.getElementById(previewId);
+                imgElement.src = e.target.result;
+                imgElement.style.display = 'block';
+                document.getElementById(uploadBtnId).innerText = 'Ganti';
+                document.getElementById(removeBtnId).style.display = 'inline-flex';
+
+                if (inputId) {
+                    const fileInputEl = document.getElementById(inputId);
+                    if (fileInputEl) fileInputEl.value = '';
+                }
+
+                if (isDrawing) {
+                    document.getElementById('btn-zoom-in').style.display = 'inline-flex';
+                    document.getElementById('btn-zoom-out').style.display = 'inline-flex';
+                    document.getElementById('btn-fullscreen').style.display = 'inline-flex';
+                    currentZoom = 1;
+                    applyZoom();
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function initDrawingDropAndPaste() {
+            const drawingBox = document.getElementById('box-spek-drawing');
+            if (!drawingBox) return;
+
+            let dragCounter = 0;
+
+            drawingBox.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter++;
+                drawingBox.classList.add('drag-over');
+            });
+
+            drawingBox.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.dataTransfer) {
+                    e.dataTransfer.dropEffect = 'copy';
+                }
+                drawingBox.classList.add('drag-over');
+            });
+
+            drawingBox.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter = Math.max(0, dragCounter - 1);
+                if (dragCounter === 0) {
+                    drawingBox.classList.remove('drag-over');
+                }
+            });
+
+            drawingBox.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter = 0;
+                drawingBox.classList.remove('drag-over');
+
+                const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : null;
+                if (files && files.length > 0) {
+                    applyImageFile(
+                        files[0],
+                        'preview-spek-drawing',
+                        'btn-upload-drawing',
+                        'btn-remove-drawing',
+                        true,
+                        'input-spek-drawing'
+                    );
+                    showToast('Spek Drawing berhasil ditempel via Drag & Drop');
+                }
+            });
+
+            document.addEventListener('paste', function(e) {
+                const activeEl = document.activeElement;
+                const isTextField = activeEl && (
+                    activeEl.tagName === 'INPUT' ||
+                    activeEl.tagName === 'TEXTAREA' ||
+                    activeEl.isContentEditable
+                );
+
+                const clipboardData = e.clipboardData || window.clipboardData;
+                if (!clipboardData || !clipboardData.items) return;
+
+                let imageBlob = null;
+                for (let i = 0; i < clipboardData.items.length; i++) {
+                    const item = clipboardData.items[i];
+                    if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+                        imageBlob = item.getAsFile();
+                        break;
+                    }
+                }
+
+                if (!imageBlob) return;
+
+                // Jika sedang mengetik di input teks dan tidak berada di area drawing, biarkan perilaku normal input
+                if (isTextField && !drawingBox.contains(activeEl)) return;
+
+                e.preventDefault();
+                applyImageFile(
+                    imageBlob,
+                    'preview-spek-drawing',
+                    'btn-upload-drawing',
+                    'btn-remove-drawing',
+                    true,
+                    'input-spek-drawing'
+                );
+                showToast('Spek Drawing berhasil di-paste dari clipboard');
+            });
+        }
+
         window.onload = async function() {
             const brandLogoImg = document.getElementById('brand-logo-img');
             if (brandLogoImg) {
@@ -1485,6 +1627,7 @@
             }
 
             initSampleHoverZoom();
+            initDrawingDropAndPaste();
 
             try {
                 await initDB();
@@ -1511,23 +1654,7 @@
         function previewImage(input, previewId, uploadBtnId, removeBtnId, isDrawing = false) {
             const file = input.files[0];
             if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const imgElement = document.getElementById(previewId);
-                    imgElement.src = e.target.result;
-                    imgElement.style.display = 'block';
-                    document.getElementById(uploadBtnId).innerText = 'Ganti';
-                    document.getElementById(removeBtnId).style.display = 'inline-flex';
-
-                    if (isDrawing) {
-                        document.getElementById('btn-zoom-in').style.display = 'inline-flex';
-                        document.getElementById('btn-zoom-out').style.display = 'inline-flex';
-                        document.getElementById('btn-fullscreen').style.display = 'inline-flex';
-                        currentZoom = 1;
-                        applyZoom();
-                    }
-                }
-                reader.readAsDataURL(file);
+                applyImageFile(file, previewId, uploadBtnId, removeBtnId, isDrawing, null);
             }
         }
 
