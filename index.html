@@ -7,7 +7,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>HomeFashions Sistem ERP - Master Spesifikasi Sampel</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- html2pdf.js Library untuk Export PDF Direct Download -->
+    <!-- jsPDF & html2canvas + html2pdf.js Library untuk Export PDF Direct Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
     :root {
@@ -463,7 +465,6 @@
         width: 100%;
     }
 
-    /* Viewport terukur agar skala A4 tidak pernah terpotong keluar kiri/kanan di HP */
     .pdf-scale-viewport {
         width: 100%;
         max-width: 210mm;
@@ -495,6 +496,7 @@
         padding: 3mm;
         page-break-after: always;
         page-break-inside: avoid;
+        break-inside: avoid;
     }
 
     .document-inner {
@@ -503,14 +505,16 @@
         display: flex;
         flex-direction: column;
         box-sizing: border-box;
+        overflow: hidden;
     }
 
     /* HEADER BANNER SESUAI REFERENSI */
     .header-title { 
-        background-color: var(--brown-dark); 
+        background-color: #38230c; 
         text-align: center; 
         font-weight: 800; 
         font-size: 13.5px; 
+        line-height: 1.25;
         padding: 10px 12px; 
         color: #ffffff; 
         letter-spacing: 1.4px; 
@@ -519,15 +523,16 @@
     }
 
     .sub-header-title {
-        background-color: var(--brown-soft);
+        background-color: #5c4326;
         color: #ffffff;
         font-weight: 700;
         font-size: 10px;
+        line-height: 1.2;
         padding: 4px 8px;
         letter-spacing: 0.8px;
         text-transform: uppercase;
-        border-top: 1px solid var(--border-grid);
-        border-bottom: 1px solid var(--border-grid);
+        border-top: 1px solid #d8d1c2;
+        border-bottom: 1px solid #d8d1c2;
         flex-shrink: 0;
         display: flex;
         align-items: center;
@@ -541,6 +546,7 @@
         color: #ffffff;
         font-weight: 700;
         font-size: 10px;
+        line-height: 1.2;
         letter-spacing: 0.8px;
         text-transform: uppercase;
     }
@@ -549,14 +555,15 @@
     .top-section { 
         display: grid; 
         grid-template-columns: 205px 1fr; 
-        border-left: 1px solid var(--border-grid);
-        border-right: 1px solid var(--border-grid);
-        border-bottom: 1px solid var(--border-grid); 
+        border-left: 1px solid #d8d1c2;
+        border-right: 1px solid #d8d1c2;
+        border-bottom: 1px solid #d8d1c2; 
         flex-shrink: 0;
+        height: 195px;
     }
     
     .image-box { 
-        border-right: 1px solid var(--border-grid); 
+        border-right: 1px solid #d8d1c2; 
         display: flex; 
         flex-direction: column; 
         align-items: center; 
@@ -572,17 +579,21 @@
         width: auto; 
         height: auto; 
         max-width: 100%; 
-        max-height: calc(100% - 36px); 
+        max-height: 100%; 
         object-fit: contain; 
         border-radius: 4px; 
         display: none; 
     }
 
+    .image-box .image-preview {
+        max-height: calc(100% - 36px);
+    }
+
     .btn-add-gambar-pill {
-        background-color: var(--brown-dark);
+        background-color: #38230c;
         color: #ffffff;
         border: none;
-        border-radius: var(--radius-pill);
+        border-radius: 999px;
         padding: 7px 16px;
         font-size: 11px;
         font-weight: 700;
@@ -591,7 +602,7 @@
         box-shadow: 0 3px 8px rgba(56, 35, 12, 0.18);
     }
     .btn-add-gambar-pill:hover {
-        background-color: var(--brown-hover);
+        background-color: #261707;
         transform: translateY(-1px);
     }
 
@@ -609,7 +620,7 @@
     }
     .spec-table tr { 
         height: 20%;
-        border-bottom: 1px solid var(--border-grid); 
+        border-bottom: 1px solid #d8d1c2; 
     }
     .spec-table tr:last-child { 
         border-bottom: none; 
@@ -618,7 +629,7 @@
         padding: 0 10px; 
         font-size: 10.5px; 
         vertical-align: middle; 
-        border-right: 1px solid var(--border-grid);
+        border-right: 1px solid #d8d1c2;
     }
     .spec-table td:last-child { 
         border-right: none; 
@@ -640,12 +651,12 @@
         outline: none; 
         font-size: 10.5px; 
         font-weight: 600; 
-        color: var(--text-main); 
+        color: #2b2115; 
         background: transparent; 
         padding: 4px 2px; 
     }
     .spec-table input::placeholder {
-        color: var(--text-light);
+        color: #9d9180;
         font-weight: 500;
     }
 
@@ -663,7 +674,7 @@
         font-size: 10.5px;
     }
     .split-pair-input input:first-child {
-        border-right: 1px solid var(--border-grid);
+        border-right: 1px solid #d8d1c2;
         padding-left: 0;
     }
     .split-pair-input input:last-child {
@@ -684,16 +695,16 @@
         font-size: 10.5px;
     }
     .split-triple-input input:not(:last-child) {
-        border-right: 1px solid var(--border-grid);
+        border-right: 1px solid #d8d1c2;
     }
 
     /* DRAWING SECTION */
     .drawing-section { 
         flex: 1; 
         min-height: 0; 
-        border-left: 1px solid var(--border-grid);
-        border-right: 1px solid var(--border-grid);
-        border-bottom: 1px solid var(--border-grid); 
+        border-left: 1px solid #d8d1c2;
+        border-right: 1px solid #d8d1c2;
+        border-bottom: 1px solid #d8d1c2; 
         display: flex; 
         align-items: center; 
         justify-content: center; 
@@ -738,17 +749,17 @@
         z-index: 10; 
         background: rgba(246, 244, 236, 0.88); 
         padding: 6px 10px; 
-        border-radius: var(--radius-pill); 
-        border: 1px solid var(--border-warm); 
+        border-radius: 999px; 
+        border: 1px solid #e4decb; 
         backdrop-filter: blur(10px);
     }
     
     .btn-ctrl { 
-        background: var(--brown-dark); 
+        background: #38230c; 
         color: white; 
         padding: 5px 13px; 
         border: none; 
-        border-radius: var(--radius-pill); 
+        border-radius: 999px; 
         cursor: pointer; 
         font-weight: 600; 
         font-size: 10.5px; 
@@ -756,14 +767,14 @@
         align-items: center; 
         gap: 4px;
     }
-    .btn-ctrl:hover { background-color: var(--brown-hover); }
+    .btn-ctrl:hover { background-color: #261707; }
     .btn-ctrl-secondary { background: #786d5f; }
     .btn-remove { 
-        background: var(--accent-red); 
+        background: #dc2626; 
         color: white; 
         padding: 5px 12px; 
         border: none; 
-        border-radius: var(--radius-pill); 
+        border-radius: 999px; 
         cursor: pointer; 
         font-weight: 600; 
         font-size: 10.5px; 
@@ -776,26 +787,26 @@
         grid-template-columns: 1fr 2.2fr; 
         height: 145px; 
         flex-shrink: 0; 
-        border-left: 1px solid var(--border-grid);
-        border-right: 1px solid var(--border-grid);
-        border-bottom: 1px solid var(--border-grid);
+        border-left: 1px solid #d8d1c2;
+        border-right: 1px solid #d8d1c2;
+        border-bottom: 1px solid #d8d1c2;
     }
-    .catatan-box { border-right: 1px solid var(--border-grid); display: flex; flex-direction: column; }
-    .catatan-header { color: #991b1b; font-weight: 800; font-size: 9.5px; padding: 4px; border-bottom: 1px solid var(--border-grid); background-color: #fef6f5; text-align: center; }
-    .catatan-table { width: 100%; border-collapse: collapse; flex: 1; }
-    .catatan-table tr { height: 16.66%; }
-    .catatan-table td { border-bottom: 1px solid var(--border-grid); padding: 1px 4px; font-size: 9.5px; }
+    .catatan-box { border-right: 1px solid #d8d1c2; display: flex; flex-direction: column; overflow: hidden; }
+    .catatan-header { color: #991b1b; font-weight: 800; font-size: 9.5px; line-height: 1.2; padding: 4px; border-bottom: 1px solid #d8d1c2; background-color: #fef6f5; text-align: center; flex-shrink: 0; }
+    .catatan-table { width: 100%; border-collapse: collapse; flex: 1; table-layout: fixed; }
+    .catatan-table tr { height: 16.666%; }
+    .catatan-table td { border-bottom: 1px solid #d8d1c2; padding: 1px 4px; font-size: 9.5px; vertical-align: middle; }
     .catatan-table tr:last-child td { border-bottom: none; }
-    .catatan-num { width: 20px; font-weight: 700; text-align: center; border-right: 1px solid var(--border-grid); background-color: #f9f8f2; color: var(--text-muted); }
-    .catatan-table input { width: 100%; border: none; outline: none; font-size: 9.5px; background: transparent; padding: 1px 2px; }
+    .catatan-num { width: 20px; font-weight: 700; text-align: center; border-right: 1px solid #d8d1c2; background-color: #f9f8f2; color: #6e6355; }
+    .catatan-table input { width: 100%; border: none; outline: none; font-size: 9.5px; color: #2b2115; background: transparent; padding: 1px 2px; }
 
-    .approval-box { width: 100%; display: flex; flex-direction: column; }
-    .approval-header { text-align: center; font-weight: 800; font-size: 9.5px; padding: 4px; border-bottom: 1px solid var(--border-grid); background-color: #f9f8f2; color: var(--text-main); }
-    .approval-table { width: 100%; border-collapse: collapse; text-align: center; flex: 1; }
-    .approval-table th, .approval-table td { border: 1px solid var(--border-grid); padding: 2px; font-size: 9px; }
-    .approval-table th { background-color: #f9f8f2; font-weight: 700; color: var(--text-muted); }
-    .signature-space { height: 58px; }
-    .approval-footer { font-weight: 700; font-size: 9px; background-color: #f9f8f2; padding: 4px 8px; display: flex; align-items: center; gap: 6px; color: var(--text-muted); border-top: 1px solid var(--border-grid); }
+    .approval-box { width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    .approval-header { text-align: center; font-weight: 800; font-size: 9.5px; line-height: 1.2; padding: 4px; border-bottom: 1px solid #d8d1c2; background-color: #f9f8f2; color: #2b2115; flex-shrink: 0; }
+    .approval-table { width: 100%; border-collapse: collapse; text-align: center; flex: 1; table-layout: fixed; }
+    .approval-table th, .approval-table td { border: 1px solid #d8d1c2; padding: 2px; font-size: 9px; vertical-align: middle; }
+    .approval-table th { background-color: #f9f8f2; font-weight: 700; color: #6e6355; }
+    .signature-space { height: 52px; }
+    .approval-footer { font-weight: 700; font-size: 9px; line-height: 1.2; background-color: #f9f8f2; padding: 4px 8px; display: flex; align-items: center; gap: 6px; color: #6e6355; border-top: 1px solid #d8d1c2; flex-shrink: 0; }
 
     /* HALAMAN 2 */
     .page2-body { 
@@ -803,20 +814,20 @@
         display: flex; 
         flex-direction: column; 
         overflow: hidden; 
-        border-left: 1px solid var(--border-grid);
-        border-right: 1px solid var(--border-grid);
-        border-bottom: 1px solid var(--border-grid);
+        border-left: 1px solid #d8d1c2;
+        border-right: 1px solid #d8d1c2;
+        border-bottom: 1px solid #d8d1c2;
     }
-    .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: 1px solid var(--border-grid); flex-shrink: 0; }
+    .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: 1px solid #d8d1c2; flex-shrink: 0; }
     .grid-2-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; flex: 1; min-height: 0; }
 
-    .photo-card { border-right: 1px solid var(--border-grid); display: flex; flex-direction: column; background-color: #ffffff; position: relative; }
+    .photo-card { border-right: 1px solid #d8d1c2; display: flex; flex-direction: column; background-color: #ffffff; position: relative; min-height: 0; }
     .photo-card:last-child { border-right: none; }
-    .photo-card-img-container { height: 115px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #f9f8f2; border-bottom: 1px solid var(--border-grid); padding: 4px; overflow: hidden; }
+    .photo-card-img-container { height: 92px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #f9f8f2; border-bottom: 1px solid #d8d1c2; padding: 3px; overflow: hidden; }
     .stacking-card { flex: 1; min-height: 0; }
-    .photo-card-img-container.tall { height: 100%; flex: 1; min-height: 0; }
-    .photo-card-desc { padding: 4px; display: flex; align-items: center; background: #ffffff; flex-shrink: 0; }
-    .photo-card-desc input { width: 100%; border: none; outline: none; font-size: 9.5px; color: var(--text-main); background: transparent; padding: 2px 4px; }
+    .photo-card-img-container.tall { height: 100%; min-height: 92px; flex: 1; }
+    .photo-card-desc { padding: 2px 4px; display: flex; align-items: center; background: #ffffff; flex-shrink: 0; }
+    .photo-card-desc input { width: 100%; border: none; outline: none; font-size: 9.5px; line-height: 1.25; color: #2b2115; background: transparent; padding: 1px 4px; }
 
     .hidden-input { display: none; }
 
@@ -1031,57 +1042,324 @@
     .modal-content { max-width: 96vw; max-height: 90vh; object-fit: contain; border-radius: 12px; }
     .modal-close { position: absolute; top: 16px; right: 20px; color: white; font-size: 32px; cursor: pointer; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); border-radius: 50%; }
 
-    /* EXPORT PDF & PRINT OVERRIDES */
-    .exporting-pdf .mobile-header,
-    .exporting-pdf .mobile-bottom-nav,
-    .exporting-pdf .erp-sidebar,
-    .exporting-pdf .erp-topbar,
-    .exporting-pdf .page-header-block,
-    .exporting-pdf .saved-data-container,
-    .exporting-pdf #sample-hover-zoom-popup,
-    .exporting-pdf .upload-controls, 
-    .exporting-pdf .drawing-controls,
-    .exporting-pdf .drawing-drop-hint { 
+    /* =====================================================================
+       KUNCI GEOMETRI A4 MUTLAK UNTUK EXPORT PDF & PRINT
+       ===================================================================== */
+    body.printing-a4 {
+        display: block !important;
+        width: 794px !important;
+        min-width: 794px !important;
+        max-width: 794px !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+    body.printing-a4 .mobile-header,
+    body.printing-a4 .mobile-bottom-nav,
+    body.printing-a4 .mobile-view-switch,
+    body.printing-a4 .erp-sidebar,
+    body.printing-a4 .erp-topbar,
+    body.printing-a4 .page-header-block,
+    body.printing-a4 .saved-data-container,
+    body.printing-a4 #sample-hover-zoom-popup,
+    body.printing-a4 .modal-overlay,
+    body.printing-a4 #toast-notification,
+    body.printing-a4 .upload-controls, 
+    body.printing-a4 .drawing-controls,
+    body.printing-a4 .drawing-drop-hint { 
         display: none !important; 
     }
-    .exporting-pdf .erp-main {
+    body.printing-a4 .erp-main {
+        display: block !important;
+        width: 794px !important;
         padding: 0 !important;
         margin: 0 !important;
     }
-    .exporting-pdf .pdf-scale-viewport {
+    body.printing-a4 .workspace-center {
+        display: block !important;
+        width: 794px !important;
+        gap: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    body.printing-a4 .pdf-scale-viewport {
+        width: 794px !important;
+        max-width: 794px !important;
         height: auto !important;
         overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    body.printing-a4 #pdf-wrapper {
         display: block !important;
-    }
-    .exporting-pdf #pdf-wrapper {
+        width: 794px !important;
         gap: 0 !important;
-        width: 210mm !important;
         transform: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
-    .exporting-pdf .document-container {
-        width: 210mm !important;
-        height: 296.8mm !important;
-        padding: 3mm !important;
+    body.printing-a4 .document-container {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 794px !important;
+        height: 1122px !important;
+        min-height: 1122px !important;
+        max-height: 1122px !important;
+        padding: 12px !important;
         margin: 0 !important;
         border: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
     }
-    .exporting-pdf input::placeholder {
+    body.printing-a4 .document-container:last-child {
+        page-break-after: auto !important;
+    }
+    body.printing-a4 .top-section {
+        display: grid !important;
+        grid-template-columns: 205px 1fr !important;
+        height: 195px !important;
+    }
+    body.printing-a4 .image-box {
+        height: 195px !important;
+        width: 205px !important;
+        border-right: 1px solid #d8d1c2 !important;
+        border-bottom: none !important;
+    }
+    body.printing-a4 .spec-container {
+        height: 195px !important;
+    }
+    body.printing-a4 .spec-table {
+        display: table !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+    body.printing-a4 .spec-table tbody {
+        display: table-row-group !important;
+    }
+    body.printing-a4 .spec-table tr {
+        display: table-row !important;
+        height: 20% !important;
+    }
+    body.printing-a4 .spec-table td {
+        display: table-cell !important;
+        padding: 0 10px !important;
+        border-right: 1px solid #d8d1c2 !important;
+    }
+    body.printing-a4 .spec-table td:last-child {
+        border-right: none !important;
+    }
+    body.printing-a4 .spec-table input {
+        border: none !important;
+        background: transparent !important;
+        padding: 4px 2px !important;
+        font-size: 10.5px !important;
+    }
+    body.printing-a4 .split-pair-input input {
+        padding: 0 8px !important;
+        border: none !important;
+    }
+    body.printing-a4 .split-pair-input input:first-child {
+        border-right: 1px solid #d8d1c2 !important;
+        padding-left: 0 !important;
+    }
+    body.printing-a4 .split-triple-input input {
+        padding: 0 4px !important;
+        border: none !important;
+    }
+    body.printing-a4 .split-triple-input input:not(:last-child) {
+        border-right: 1px solid #d8d1c2 !important;
+    }
+    body.printing-a4 .drawing-section {
+        flex: 1 !important;
+        min-height: 0 !important;
+        padding: 8px !important;
+    }
+    body.printing-a4 .bottom-section {
+        display: grid !important;
+        grid-template-columns: 1fr 2.2fr !important;
+        height: 145px !important;
+    }
+    body.printing-a4 .catatan-box {
+        border-right: 1px solid #d8d1c2 !important;
+        border-bottom: none !important;
+    }
+    body.printing-a4 .grid-3-col {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+    body.printing-a4 .grid-2-col {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    body.printing-a4 .photo-card {
+        border-right: 1px solid #d8d1c2 !important;
+        border-bottom: none !important;
+    }
+    body.printing-a4 .photo-card:last-child {
+        border-right: none !important;
+    }
+    body.printing-a4 .photo-card-img-container {
+        height: 92px !important;
+    }
+    body.printing-a4 .photo-card-img-container.tall {
+        height: auto !important;
+        min-height: 92px !important;
+        flex: 1 !important;
+    }
+    body.printing-a4 .photo-card-desc input {
+        border: none !important;
+        background: transparent !important;
+        padding: 1px 4px !important;
+        font-size: 9.5px !important;
+    }
+    body.printing-a4 input::placeholder {
         color: transparent !important;
         opacity: 0 !important;
     }
 
     @page { size: A4 portrait; margin: 0; }
     @media print {
-        html, body { width: 210mm; padding: 0 !important; margin: 0 !important; background: #ffffff !important; display: block !important; }
-        .mobile-header, .mobile-bottom-nav, .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification { display: none !important; }
-        .erp-main { padding: 0 !important; margin: 0 !important; display: block !important; }
-        .pdf-scale-viewport { height: auto !important; overflow: visible !important; display: block !important; }
-        #pdf-wrapper { gap: 0 !important; transform: none !important; }
-        .document-container { width: 204mm !important; height: 291mm !important; margin: 3mm auto !important; padding: 0 !important; border: none !important; box-shadow: none !important; page-break-after: always !important; }
-        input { border: none !important; background: transparent !important; }
-        input::placeholder { color: transparent !important; opacity: 0 !important; }
+        html, body {
+            width: 210mm !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            display: block !important;
+            overflow: visible !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .mobile-header, .mobile-bottom-nav, .mobile-view-switch, .erp-sidebar, .erp-topbar, .page-header-block, .drawing-controls, .drawing-drop-hint, .upload-controls, .saved-data-container, #sample-hover-zoom-popup, .modal-overlay, #toast-notification {
+            display: none !important;
+        }
+        .erp-main {
+            display: block !important;
+            width: 210mm !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .workspace-center {
+            display: block !important;
+            width: 210mm !important;
+            gap: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .pdf-scale-viewport {
+            width: 210mm !important;
+            max-width: 210mm !important;
+            height: auto !important;
+            overflow: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        #pdf-wrapper {
+            display: block !important;
+            width: 210mm !important;
+            gap: 0 !important;
+            transform: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .document-container {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 210mm !important;
+            height: 296.8mm !important;
+            padding: 3mm !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+            page-break-after: always !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+        .document-container:last-child {
+            page-break-after: auto !important;
+        }
+        .top-section {
+            display: grid !important;
+            grid-template-columns: 205px 1fr !important;
+            height: 195px !important;
+        }
+        .image-box {
+            height: 195px !important;
+            width: 205px !important;
+            border-right: 1px solid #d8d1c2 !important;
+            border-bottom: none !important;
+        }
+        .spec-container {
+            height: 195px !important;
+        }
+        .spec-table {
+            display: table !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .spec-table tbody {
+            display: table-row-group !important;
+        }
+        .spec-table tr {
+            display: table-row !important;
+            height: 20% !important;
+        }
+        .spec-table td {
+            display: table-cell !important;
+            padding: 0 10px !important;
+            border-right: 1px solid #d8d1c2 !important;
+        }
+        .spec-table td:last-child {
+            border-right: none !important;
+        }
+        .bottom-section {
+            display: grid !important;
+            grid-template-columns: 1fr 2.2fr !important;
+            height: 145px !important;
+        }
+        .catatan-box {
+            border-right: 1px solid #d8d1c2 !important;
+            border-bottom: none !important;
+        }
+        .grid-3-col {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+        }
+        .grid-2-col {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+        .photo-card {
+            border-right: 1px solid #d8d1c2 !important;
+            border-bottom: none !important;
+        }
+        .photo-card:last-child {
+            border-right: none !important;
+        }
+        .photo-card-img-container {
+            height: 108px !important;
+        }
+        .photo-card-img-container.tall {
+            height: 100% !important;
+        }
+        input {
+            border: none !important;
+            background: transparent !important;
+        }
+        input::placeholder {
+            color: transparent !important;
+            opacity: 0 !important;
+        }
     }
 
     /* =====================================================================
@@ -1117,7 +1395,7 @@
     }
 
     @media (max-width: 960px) {
-        body { 
+        body:not(.printing-a4) { 
             flex-direction: column; 
             padding-bottom: 78px;
         }
@@ -1197,148 +1475,149 @@
         }
 
         /* DEFAULT MODE MOBILE: FORM RESPONSIF PENUH LAYAR HP (MUDAH DIBACA & DIKETIK) */
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .pdf-scale-viewport {
+        body:not(.mobile-a4-preview):not(.printing-a4) .pdf-scale-viewport {
             overflow: visible !important;
             height: auto !important;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) #pdf-wrapper {
+        body:not(.mobile-a4-preview):not(.printing-a4) #pdf-wrapper {
             width: 100% !important;
             transform: none !important;
             gap: 16px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .document-container {
+        body:not(.mobile-a4-preview):not(.printing-a4) .document-container {
             width: 100% !important;
             height: auto !important;
             padding: 0 !important;
             border-radius: 16px;
             box-shadow: var(--shadow-soft);
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .header-title {
+        body:not(.mobile-a4-preview):not(.printing-a4) .header-title {
             font-size: 13px;
             padding: 12px 10px;
             letter-spacing: 0.8px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .top-section {
+        body:not(.mobile-a4-preview):not(.printing-a4) .top-section {
             display: flex;
             flex-direction: column;
+            height: auto;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .image-box {
+        body:not(.mobile-a4-preview):not(.printing-a4) .image-box {
             border-right: none;
             border-bottom: 1px solid var(--border-grid);
             height: 210px;
             width: 100%;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-container {
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-container {
             height: auto;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table tbody,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table tr,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table td {
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-table,
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-table tbody,
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-table tr,
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-table td {
             display: block;
             width: 100% !important;
             height: auto;
             border-right: none;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table tr {
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-table tr {
             border-bottom: none;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-label {
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-label {
             padding: 8px 12px 4px 12px;
             font-size: 11px;
             border-top: 1px solid var(--border-grid);
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-input-cell {
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-input-cell {
             padding: 4px 12px 10px 12px !important;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .spec-table input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .spec-table input {
             font-size: 14px;
             padding: 8px 10px;
             border: 1px solid var(--border-warm);
             border-radius: 10px;
             background: #fdfcf9;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-pair-input,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-triple-input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .split-pair-input,
+        body:not(.mobile-a4-preview):not(.printing-a4) .split-triple-input {
             gap: 8px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-pair-input input,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .split-triple-input input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .split-pair-input input,
+        body:not(.mobile-a4-preview):not(.printing-a4) .split-triple-input input {
             border: 1px solid var(--border-warm) !important;
             padding: 8px 10px !important;
             font-size: 14px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .drawing-section {
+        body:not(.mobile-a4-preview):not(.printing-a4) .drawing-section {
             min-height: 260px;
             padding: 48px 10px 14px 10px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .drawing-preview {
+        body:not(.mobile-a4-preview):not(.printing-a4) .drawing-preview {
             max-height: 240px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .bottom-section {
+        body:not(.mobile-a4-preview):not(.printing-a4) .bottom-section {
             display: flex;
             flex-direction: column;
             height: auto;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-box {
+        body:not(.mobile-a4-preview):not(.printing-a4) .catatan-box {
             border-right: none;
             border-bottom: 1px solid var(--border-grid);
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-header,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-header {
+        body:not(.mobile-a4-preview):not(.printing-a4) .catatan-header,
+        body:not(.mobile-a4-preview):not(.printing-a4) .approval-header {
             font-size: 11.5px;
             padding: 8px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-table td {
+        body:not(.mobile-a4-preview):not(.printing-a4) .catatan-table td {
             padding: 6px 8px;
             font-size: 12px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .catatan-table input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .catatan-table input {
             font-size: 13px;
             padding: 4px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-box {
+        body:not(.mobile-a4-preview):not(.printing-a4) .approval-box {
             overflow-x: auto;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-table {
+        body:not(.mobile-a4-preview):not(.printing-a4) .approval-table {
             min-width: 520px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-table input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .approval-table input {
             font-size: 12px !important;
             padding: 4px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-footer {
+        body:not(.mobile-a4-preview):not(.printing-a4) .approval-footer {
             font-size: 11.5px;
             padding: 10px 12px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .approval-footer input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .approval-footer input {
             font-size: 13px !important;
         }
 
         /* Halaman 2 Responsif Mobile */
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .sub-header-title {
+        body:not(.mobile-a4-preview):not(.printing-a4) .sub-header-title {
             padding: 8px 12px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .sub-header-input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .sub-header-input {
             font-size: 12px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .grid-3-col,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .grid-2-col {
+        body:not(.mobile-a4-preview):not(.printing-a4) .grid-3-col,
+        body:not(.mobile-a4-preview):not(.printing-a4) .grid-2-col {
             display: grid;
             grid-template-columns: 1fr;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card {
+        body:not(.mobile-a4-preview):not(.printing-a4) .photo-card {
             border-right: none;
             border-bottom: 1px solid var(--border-grid);
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-img-container,
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-img-container.tall {
+        body:not(.mobile-a4-preview):not(.printing-a4) .photo-card-img-container,
+        body:not(.mobile-a4-preview):not(.printing-a4) .photo-card-img-container.tall {
             height: 170px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-desc {
+        body:not(.mobile-a4-preview):not(.printing-a4) .photo-card-desc {
             padding: 8px 10px;
         }
-        body:not(.mobile-a4-preview):not(.exporting-pdf) .photo-card-desc input {
+        body:not(.mobile-a4-preview):not(.printing-a4) .photo-card-desc input {
             font-size: 13px;
             padding: 6px 8px;
             border: 1px solid var(--border-warm);
@@ -1476,7 +1755,7 @@
                     Restore JSON
                 </button>
                 <input type="file" id="import-json-file" class="hidden-input" accept=".json" onchange="importJSON(this)">
-                <button class="pill-btn" onclick="window.print()">
+                <button class="pill-btn" onclick="triggerPrintA4()">
                     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     Cetak
                 </button>
@@ -1893,7 +2172,6 @@
             if (fallback) fallback.style.display = 'flex';
         }
 
-        /* KONTROL SIDEBAR DRAWER DI HP ANDROID */
         function toggleMobileSidebar() {
             const sidebar = document.getElementById('erp-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -1908,7 +2186,6 @@
             backdrop.classList.remove('active');
         }
 
-        /* SWITCH MODE TAMPILAN HP: FORM RESPONSIF VS PRATINJAU A4 */
         function setMobileViewMode(mode) {
             const btnMobile = document.getElementById('btn-mode-mobile');
             const btnA4 = document.getElementById('btn-mode-a4');
@@ -1924,7 +2201,6 @@
             adjustDocumentScale();
         }
 
-        /* AUTO-SCALE LEMBAR A4 HANYA SAAT MODE PRATINJAU A4 AKTIF DI LAYAR SEMPIT */
         function adjustDocumentScale() {
             const viewport = document.getElementById('pdf-scale-viewport');
             const wrapper = document.getElementById('pdf-wrapper');
@@ -1933,7 +2209,7 @@
             const isNarrow = window.innerWidth <= 960;
             const isA4Preview = document.body.classList.contains('mobile-a4-preview');
 
-            if (document.body.classList.contains('exporting-pdf') || (isNarrow && !isA4Preview)) {
+            if (document.body.classList.contains('printing-a4') || (isNarrow && !isA4Preview)) {
                 wrapper.style.transform = '';
                 viewport.style.height = '';
                 return;
@@ -2284,61 +2560,215 @@
             return '';
         }
 
+        function prepareA4PrintState() {
+            const wrapper = document.getElementById('pdf-wrapper');
+            const drawingWrapper = document.getElementById('drawing-wrapper');
+            const state = {
+                scrollY: window.scrollY,
+                wrapperTransform: wrapper ? wrapper.style.transform : '',
+                drawingTransform: drawingWrapper ? drawingWrapper.style.transform : '',
+                placeholders: []
+            };
+
+            window.scrollTo(0, 0);
+
+            if (wrapper) {
+                const inputsWithPlaceholder = Array.from(wrapper.querySelectorAll('input[placeholder]'));
+                state.placeholders = inputsWithPlaceholder.map(el => ({
+                    el,
+                    placeholder: el.getAttribute('placeholder')
+                }));
+                state.placeholders.forEach(item => item.el.setAttribute('placeholder', ''));
+                wrapper.style.transform = 'none';
+            }
+
+            if (drawingWrapper) {
+                drawingWrapper.style.transform = 'scale(1)';
+            }
+
+            document.body.classList.add('printing-a4');
+            return state;
+        }
+
+        function restoreA4PrintState(state) {
+            if (!state) return;
+            document.body.classList.remove('printing-a4');
+
+            state.placeholders.forEach(item => item.el.setAttribute('placeholder', item.placeholder));
+
+            const wrapper = document.getElementById('pdf-wrapper');
+            if (wrapper) {
+                wrapper.style.transform = state.wrapperTransform;
+            }
+
+            const drawingWrapper = document.getElementById('drawing-wrapper');
+            if (drawingWrapper) {
+                drawingWrapper.style.transform = state.drawingTransform || `scale(${currentZoom})`;
+            }
+
+            adjustDocumentScale();
+            window.scrollTo(0, state.scrollY);
+        }
+
+        function triggerPrintA4() {
+            const state = prepareA4PrintState();
+            let restored = false;
+
+            const cleanup = () => {
+                if (restored) return;
+                restored = true;
+                window.removeEventListener('afterprint', cleanup);
+                restoreA4PrintState(state);
+            };
+
+            window.addEventListener('afterprint', cleanup);
+            setTimeout(() => {
+                window.print();
+                setTimeout(cleanup, 400);
+            }, 80);
+        }
+
+        function convertInputsForCanvas(rootEl) {
+            const replacements = [];
+            const inputs = Array.from(rootEl.querySelectorAll('input'));
+            inputs.forEach(inp => {
+                if (inp.type === 'file' || inp.type === 'hidden') return;
+                const cs = window.getComputedStyle(inp);
+                const span = document.createElement('div');
+                let valText = inp.value || '';
+                if (inp.type === 'date' && valText) {
+                    const parts = valText.split('-');
+                    if (parts.length === 3) valText = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                }
+                span.textContent = valText;
+                span.style.display = 'flex';
+                span.style.alignItems = 'center';
+                span.style.justifyContent = cs.textAlign === 'center' ? 'center' : (cs.textAlign === 'right' ? 'flex-end' : 'flex-start');
+                span.style.width = cs.width;
+                span.style.height = cs.height;
+                span.style.minHeight = cs.height;
+                span.style.padding = cs.padding;
+                span.style.margin = cs.margin;
+                span.style.fontFamily = cs.fontFamily;
+                span.style.fontSize = cs.fontSize;
+                span.style.fontWeight = cs.fontWeight;
+                span.style.letterSpacing = cs.letterSpacing;
+                span.style.lineHeight = '1.2';
+                span.style.color = cs.color;
+                span.style.textTransform = cs.textTransform;
+                span.style.borderRight = cs.borderRight;
+                span.style.borderLeft = cs.borderLeft;
+                span.style.borderTop = cs.borderTop;
+                span.style.borderBottom = cs.borderBottom;
+                span.style.boxSizing = 'border-box';
+                span.style.whiteSpace = 'nowrap';
+                span.style.overflow = 'hidden';
+                span.style.textOverflow = 'ellipsis';
+                span.style.background = 'transparent';
+
+                inp.style.display = 'none';
+                inp.parentNode.insertBefore(span, inp.nextSibling);
+                replacements.push({ input: inp, clone: span });
+            });
+            return replacements;
+        }
+
+        function restoreInputsAfterCanvas(replacements) {
+            if (!replacements) return;
+            replacements.forEach(item => {
+                if (item.clone && item.clone.parentNode) {
+                    item.clone.parentNode.removeChild(item.clone);
+                }
+                item.input.style.display = '';
+            });
+        }
+
         async function downloadPDF() {
             const btnPdf = document.getElementById('btn-export-pdf');
-            const element = document.getElementById('pdf-wrapper');
-            
+            const wrapper = document.getElementById('pdf-wrapper');
+            const pages = Array.from(wrapper.querySelectorAll('.document-container'));
+
+            if (!window.html2pdf || !window.jspdf || !window.jspdf.jsPDF) {
+                // html2pdf bundle exposes html2pdf; jsPDF is attached to window.jspdf or window.jsPDF
+            }
+
             btnPdf.innerText = '⏳ Mengunduh PDF...';
             btnPdf.disabled = true;
 
-            const currentScrollY = window.scrollY;
-            window.scrollTo(0, 0);
+            const state = prepareA4PrintState();
+            const viewport = document.getElementById('pdf-scale-viewport');
+            const prevViewportHeight = viewport ? viewport.style.height : '';
+            if (viewport) viewport.style.height = 'auto';
 
-            const inputsWithPlaceholder = Array.from(element.querySelectorAll('input[placeholder]'));
-            const savedPlaceholders = inputsWithPlaceholder.map(el => ({
-                el,
-                placeholder: el.getAttribute('placeholder')
-            }));
-            savedPlaceholders.forEach(item => item.el.setAttribute('placeholder', ''));
-
-            document.body.classList.add('exporting-pdf');
-            adjustDocumentScale();
-
-            await new Promise(resolve => setTimeout(resolve, 180));
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 180)));
 
             const kodeBarang = document.getElementById('input-kode-barang').value.trim() || 'TanpaKode';
             const namaBarang = document.getElementById('input-nama-barang').value.trim() || 'Sampel';
             const now = new Date();
             const tglUnduh = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const filename = `${kodeBarang}_${namaBarang}_${tglUnduh}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
 
-            let filename = `${kodeBarang}_${namaBarang}_${tglUnduh}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
-
-            const opt = {
-                margin: 0,
-                filename: filename,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { 
-                    scale: 2, 
-                    useCORS: true, 
-                    logging: false,
-                    scrollY: 0,
-                    windowWidth: 1200
-                },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] }
-            };
-
+            let inputReplacements = [];
             try {
-                await html2pdf().set(opt).from(element).save();
+                inputReplacements = convertInputsForCanvas(wrapper);
+                await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 60)));
+
+                const JsPDFCtor =
+                    (window.jspdf && window.jspdf.jsPDF) ||
+                    window.jsPDF ||
+                    (window.html2pdf && window.html2pdf.jsPDF);
+                const html2canvasFn =
+                    window.html2canvas ||
+                    (window.html2pdf && window.html2pdf.html2canvas);
+                if (!JsPDFCtor) {
+                    throw new Error('Library jsPDF tidak tersedia');
+                }
+                if (!html2canvasFn) {
+                    throw new Error('Library html2canvas tidak tersedia');
+                }
+
+                const pdf = new JsPDFCtor({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                for (let i = 0; i < pages.length; i++) {
+                    const pageEl = pages[i];
+                    const canvas = await html2canvasFn(pageEl, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        logging: false,
+                        width: 794,
+                        height: 1122,
+                        windowWidth: 794,
+                        windowHeight: 1122,
+                        scrollX: 0,
+                        scrollY: 0
+                    });
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
+                    if (i > 0) {
+                        pdf.addPage('a4', 'portrait');
+                    }
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                }
+
+                pdf.save(filename);
                 showToast(`PDF (${filename}) berhasil diunduh!`);
             } catch (err) {
                 console.error('Error generating PDF:', err);
-                showToast('Gagal memproses file PDF', true);
+                showToast('Gagal memproses file PDF: ' + (err && err.message ? err.message : 'Error'), true);
             } finally {
-                savedPlaceholders.forEach(item => item.el.setAttribute('placeholder', item.placeholder));
-                document.body.classList.remove('exporting-pdf');
-                adjustDocumentScale();
-                window.scrollTo(0, currentScrollY);
+                restoreInputsAfterCanvas(inputReplacements);
+                if (viewport) viewport.style.height = prevViewportHeight;
+                restoreA4PrintState(state);
                 btnPdf.innerText = '📥 Download PDF';
                 btnPdf.disabled = false;
             }
