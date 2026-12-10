@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#38230c">
     <meta name="mobile-web-app-capable" content="yes">
     <title>HomeFashions Sistem ERP - Master Spesifikasi Sampel</title>
+    <link rel="icon" type="image/png" href="./HFI favico.png">
+    <link rel="apple-touch-icon" href="./HFI favico.png">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- jsPDF & html2canvas + html2pdf.js Library untuk Export PDF Direct Download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -2687,10 +2689,6 @@
             const btnPdf = document.getElementById('btn-export-pdf');
             const wrapper = document.getElementById('pdf-wrapper');
             const pages = Array.from(wrapper.querySelectorAll('.document-container'));
-
-            if (!window.html2pdf || !window.jspdf || !window.jspdf.jsPDF) {
-                // html2pdf bundle exposes html2pdf; jsPDF is attached to window.jspdf or window.jsPDF
-            }
 
             btnPdf.innerText = '⏳ Mengunduh PDF...';
             btnPdf.disabled = true;
