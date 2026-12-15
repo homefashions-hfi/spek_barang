@@ -700,6 +700,58 @@
         border-right: 1px solid #d8d1c2;
     }
 
+
+    /* Kolom berat berbentuk tabel agar sejajar dan proporsional */
+    .weight-cell { padding: 0 !important; }
+    .weight-table {
+        width: 100%;
+        height: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    .weight-table th,
+    .weight-table td {
+        width: 20%;
+        border-right: 1px solid #d8d1c2;
+        text-align: center;
+        padding: 3px 5px;
+    }
+    .weight-table th:last-child,
+    .weight-table td:last-child { border-right: 0; }
+    .weight-table th {
+        height: 40%;
+        background: #f9f8f2;
+        color: #6e6355;
+        font-size: 8px;
+        line-height: 1.15;
+        font-weight: 800;
+        white-space: nowrap;
+        border-bottom: 1px solid #d8d1c2;
+    }
+    .weight-table td { height: 60%; background: #fff; }
+    .weight-table input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 25px;
+        border: 0 !important;
+        outline: none;
+        background: transparent;
+        text-align: center;
+        padding: 2px 3px !important;
+        font-size: 10.5px !important;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #2b2115;
+    }
+    .weight-table .weight-auto-cell { background: #f1f6e7; }
+    .weight-table .weight-auto-cell input { color: #46621b; font-weight: 800; }
+    @media (max-width: 960px) {
+        body:not(.mobile-a4-preview):not(.printing-a4) .weight-cell { padding: 0 !important; }
+        body:not(.mobile-a4-preview):not(.printing-a4) .weight-table th { font-size: 7px; padding: 3px 1px; white-space: normal; }
+        body:not(.mobile-a4-preview):not(.printing-a4) .weight-table input { height: 34px; font-size: 12px !important; padding: 4px 1px !important; }
+    }
+
     /* DRAWING SECTION */
     .drawing-section { 
         flex: 1; 
@@ -830,6 +882,9 @@
     .photo-card-img-container.tall { height: 100%; min-height: 92px; flex: 1; }
     .photo-card-desc { padding: 2px 4px; display: flex; align-items: center; background: #ffffff; flex-shrink: 0; }
     .photo-card-desc input { width: 100%; border: none; outline: none; font-size: 9.5px; line-height: 1.25; color: #2b2115; background: transparent; padding: 1px 4px; }
+
+    .photo-card-img-container img.image-preview,.image-box img.image-preview{cursor:zoom-in}
+    .photo-card-img-container.paste-ready{outline:2px dashed #6b8e23;outline-offset:-4px}
 
     .hidden-input { display: none; }
 
@@ -1708,6 +1763,14 @@
                 <div class="brand-system">PHONE : 08993399100</div>
             </div>
 
+            <div class="nav-section-label">Dokumen & Backup</div>
+            <button class="nav-item" onclick="closeMobileSidebar(); exportJSON()">⬆ Backup JSON</button>
+            <button class="nav-item" onclick="closeMobileSidebar(); document.getElementById('import-json-file').click()">⬇ Restore JSON</button>
+            <button class="nav-item" onclick="closeMobileSidebar(); triggerPrintA4()">▤ Cetak</button>
+            <button class="nav-item" onclick="closeMobileSidebar(); downloadPDF()">📥 Download PDF</button>
+            <button class="nav-item" onclick="closeMobileSidebar(); scrollToSection('form-section')">📄 Lembar Spesifikasi</button>
+            <button class="nav-item" onclick="closeMobileSidebar(); scrollToSection('list-section')">▦ Daftar Master Sample</button>
+            <input type="file" id="import-json-file" class="hidden-input" accept=".json" onchange="importJSON(this)">
             <nav class="nav-menu">
                 <button class="nav-item" onclick="closeMobileSidebar(); scrollToSection('form-section')">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -1747,24 +1810,7 @@
             <div class="user-breadcrumb">
                 Akhmad Syarif <span class="role">· R&D / Master Data Spesifikasi</span>
             </div>
-            <div class="topbar-actions">
-                <button class="pill-btn" onclick="exportJSON()">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                    Backup JSON
-                </button>
-                <button class="pill-btn" onclick="document.getElementById('import-json-file').click()">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Restore JSON
-                </button>
-                <input type="file" id="import-json-file" class="hidden-input" accept=".json" onchange="importJSON(this)">
-                <button class="pill-btn" onclick="triggerPrintA4()">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    Cetak
-                </button>
-                <button class="pill-btn pill-btn-brown" id="btn-export-pdf" onclick="downloadPDF()">
-                    📥 Download PDF
-                </button>
-            </div>
+            <div class="topbar-actions" aria-hidden="true"></div>
         </header>
 
         <!-- HEADER JUDUL & SUB-TABS -->
@@ -1846,21 +1892,26 @@
                                             <td class="spec-label">BEBEDAN :</td>
                                             <td class="spec-input-cell"><input type="text" id="input-bebedan" placeholder="..."></td>
                                         </tr>
-                                        <!-- Baris 4: BERAT (kg) [Rangka | Anyam] | BERAT NW/GW [NW | GW] -->
-                                        <tr>
-                                            <td class="spec-label">BERAT (kg) :</td>
-                                            <td class="spec-input-cell" style="padding: 0 8px;">
-                                                <div class="split-pair-input">
-                                                    <input type="text" id="input-berat-brutto" placeholder="Rangka">
-                                                    <input type="text" id="input-berat-netto" placeholder="Anyam">
-                                                </div>
-                                            </td>
-                                            <td class="spec-label">BERAT NW/GW :</td>
-                                            <td class="spec-input-cell" style="padding: 0 10px;">
-                                                <div class="split-pair-input">
-                                                    <input type="text" id="input-berat-nw" placeholder="NW">
-                                                    <input type="text" id="input-berat-gw" placeholder="GW">
-                                                </div>
+                                        <!-- Berat disusun sebagai lima kolom tabel yang sejajar -->
+                                        <tr class="weight-row">
+                                            <td class="spec-label weight-main-label">BERAT (kg) :</td>
+                                            <td class="spec-input-cell weight-cell" colspan="3">
+                                                <table class="weight-table" aria-label="Rincian berat">
+                                                    <thead><tr>
+                                                        <th>BERAT RANGKA</th>
+                                                        <th>BERAT BARANG</th>
+                                                        <th>BERAT ANYAM</th>
+                                                        <th>NET WEIGHT</th>
+                                                        <th>GROSS WEIGHT</th>
+                                                    </tr></thead>
+                                                    <tbody><tr>
+                                                        <td><input type="number" step="0.001" id="input-berat-brutto" placeholder="0.000" title="Berat Rangka"></td>
+                                                        <td><input type="number" step="0.001" id="input-berat-netto" placeholder="0.000" title="Berat Barang"></td>
+                                                        <td class="weight-auto-cell"><input type="text" id="input-berat-anyam" placeholder="Otomatis" title="Berat Anyam (otomatis)" readonly></td>
+                                                        <td><input type="text" id="input-berat-nw" placeholder="NW" title="Net Weight"></td>
+                                                        <td><input type="text" id="input-berat-gw" placeholder="GW" title="Gross Weight"></td>
+                                                    </tr></tbody>
+                                                </table>
                                             </td>
                                         </tr>
                                         <!-- Baris 5: KODE BUYER | DIMENSI (cm) [W | D | H] -->
@@ -2467,6 +2518,8 @@
             adjustDocumentScale();
             initSampleHoverZoom();
             initDrawingDropAndPaste();
+            initWeightCalculation();
+            initSpecificationImageInteractions();
 
             try {
                 await initDB();
@@ -2492,6 +2545,77 @@
             toast.style.background = isError ? '#dc2626' : '#38230c';
             toast.classList.add('show');
             setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        function calculateAnyamWeight() {
+            const rangka = parseFloat(document.getElementById('input-berat-brutto').value);
+            const barang = parseFloat(document.getElementById('input-berat-netto').value);
+            const out = document.getElementById('input-berat-anyam');
+            out.value = Number.isFinite(rangka) && Number.isFinite(barang)
+                ? (barang - rangka).toFixed(3).replace(/\.?0+$/, '')
+                : '';
+        }
+        function initWeightCalculation() {
+            ['input-berat-brutto','input-berat-netto'].forEach(id =>
+                document.getElementById(id).addEventListener('input', calculateAnyamWeight));
+        }
+
+        function initSpecificationImageInteractions() {
+            const root = document.getElementById('pdf-wrapper');
+            if (!root) return;
+            root.querySelectorAll('.image-preview').forEach(img => {
+                img.addEventListener('click', () => {
+                    if (img.style.display !== 'none' && img.src) openImagePreview(img.src);
+                });
+            });
+            root.querySelectorAll('.image-box').forEach(container => {
+                const img = container.querySelector('#preview-gambar-produk');
+                const fileInput = container.querySelector('#input-gambar-produk');
+                if (!img || !fileInput) return;
+                container.addEventListener('click', e => {
+                    if (e.target === img && img.style.display !== 'none') openImagePreview(img.src);
+                });
+                container.addEventListener('paste', e => {
+                    const item = [...(e.clipboardData?.items || [])].find(x => x.kind === 'file' && x.type.startsWith('image/'));
+                    const file = item && item.getAsFile();
+                    if (file) { e.preventDefault(); applyImageFile(file, 'preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk', false, 'input-gambar-produk'); showToast('Gambar produk berhasil ditempel'); }
+                });
+                container.addEventListener('dragover', e => e.preventDefault());
+                container.addEventListener('drop', e => {
+                    e.preventDefault(); const file = e.dataTransfer?.files?.[0];
+                    if (file && file.type.startsWith('image/')) applyImageFile(file, 'preview-gambar-produk', 'btn-upload-produk', 'btn-remove-produk', false, 'input-gambar-produk');
+                });
+            });
+            root.querySelectorAll('.photo-card-img-container').forEach(container => {
+                const img = container.querySelector('img.image-preview');
+                const fileInput = container.querySelector('input[type="file"]');
+                if (!img || !fileInput) return;
+                container.addEventListener('dragover', e => { e.preventDefault(); container.classList.add('paste-ready'); });
+                container.addEventListener('dragleave', () => container.classList.remove('paste-ready'));
+                container.addEventListener('drop', e => {
+                    e.preventDefault(); container.classList.remove('paste-ready');
+                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) applyImageFile(file, img.id, fileInput.id.replace('input-', 'btn-up-'), fileInput.id.replace('input-', 'btn-rm-'), false, fileInput.id);
+                });
+                container.addEventListener('click', e => {
+                    if (e.target === img && img.style.display !== 'none') openImagePreview(img.src);
+                });
+            });
+            document.addEventListener('paste', e => {
+                const target = e.target;
+                const card = target && target.closest ? target.closest('.photo-card-img-container') : null;
+                if (!card) return;
+                const fileInput = card.querySelector('input[type="file"]');
+                const img = card.querySelector('img.image-preview');
+                const item = [...(e.clipboardData?.items || [])].find(x => x.kind === 'file' && x.type.startsWith('image/'));
+                const file = item && item.getAsFile();
+                if (file && img && fileInput) {
+                    e.preventDefault();
+                    const suffix = fileInput.id.replace('input-', '');
+                    applyImageFile(file, img.id, 'btn-up-' + suffix, 'btn-rm-' + suffix, false, fileInput.id);
+                    showToast('Gambar berhasil ditempel dari clipboard');
+                }
+            });
         }
 
         function previewImage(input, previewId, uploadBtnId, removeBtnId, isDrawing = false) {
@@ -2530,6 +2654,12 @@
         function applyZoom() {
             const wrapper = document.getElementById('drawing-wrapper');
             if (wrapper) wrapper.style.transform = `scale(${currentZoom})`;
+        }
+
+        function openImagePreview(src) {
+            if (!src) return;
+            document.getElementById('modalImg').src = src;
+            document.getElementById('imageModal').style.display = 'flex';
         }
 
         function openFullscreenModal() {
@@ -2774,6 +2904,7 @@
 
         function createNewSample() {
             activeRecordId = null;
+            document.getElementById('input-berat-anyam').value = '';
             document.querySelectorAll('input[type="text"]').forEach(input => {
                 if (!input.classList.contains('sub-header-input') && input.id !== 'search-input') input.value = '';
             });
@@ -2831,6 +2962,7 @@
                     kode_barang: kodeBarang,
                     berat_brutto: document.getElementById('input-berat-brutto').value,
                     berat_netto: document.getElementById('input-berat-netto').value,
+                    berat_anyam: document.getElementById('input-berat-anyam').value,
                     rangka: document.getElementById('input-rangka').value,
                     berat_nw: document.getElementById('input-berat-nw').value,
                     berat_gw: document.getElementById('input-berat-gw').value,
@@ -3057,6 +3189,8 @@
             document.getElementById('input-kode-barang').value = item.kode_barang || '';
             document.getElementById('input-berat-brutto').value = item.berat_brutto || '';
             document.getElementById('input-berat-netto').value = item.berat_netto || '';
+            document.getElementById('input-berat-anyam').value = item.berat_anyam || '';
+            calculateAnyamWeight();
             document.getElementById('input-rangka').value = item.rangka || '';
             document.getElementById('input-berat-nw').value = item.berat_nw || '';
             document.getElementById('input-berat-gw').value = item.berat_gw || '';
