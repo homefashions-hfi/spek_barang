@@ -3063,7 +3063,7 @@
             }
         }
 
-        function createNewSample() {
+        function createNewSample(showMessage = true) {
             activeRecordId = null;
             document.getElementById('input-berat-anyam').value = '';
             document.querySelectorAll('input[type="text"]').forEach(input => {
@@ -3084,7 +3084,7 @@
             });
 
             document.getElementById('btn-save-main').innerHTML = '💾 Simpan Data';
-            showToast('Form siap untuk sampel baru');
+            if (showMessage) showToast('Form siap untuk sampel baru');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -3166,10 +3166,11 @@
                     request.onerror = () => reject(request.error);
                 });
 
-                showToast(activeRecordId ? 'Data berhasil diperbarui!' : 'Data baru berhasil disimpan!');
-                activeRecordId = payload.id;
-                document.getElementById('btn-save-main').innerHTML = '💾 Perbarui Data';
+                const successMessage = activeRecordId ? 'Data berhasil diperbarui!' : 'Data baru berhasil disimpan!';
                 fetchSavedData();
+                // Setelah penyimpanan berhasil, kosongkan form dan lepaskan mode edit.
+                createNewSample(false);
+                showToast(successMessage);
             } catch (err) {
                 console.error('Gagal menyimpan:', err);
                 showToast('Gagal menyimpan data: ' + err.message, true);
