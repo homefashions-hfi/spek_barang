@@ -3065,7 +3065,12 @@
 
         function createNewSample(showMessage = true) {
             activeRecordId = null;
-            document.getElementById('input-berat-anyam').value = '';
+            // Bersihkan semua kolom berat, termasuk input number yang tidak
+            // terjangkau oleh reset massal input[type="text"] di bawah.
+            ['input-berat-brutto', 'input-berat-netto', 'input-berat-anyam', 'input-berat-nw', 'input-berat-gw'].forEach(id => {
+                const field = document.getElementById(id);
+                if (field) field.value = '';
+            });
             document.querySelectorAll('input[type="text"]').forEach(input => {
                 if (!input.classList.contains('sub-header-input') && input.id !== 'search-input') input.value = '';
             });
