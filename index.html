@@ -947,6 +947,21 @@
     }
 
     .photo-card-img-container img.image-preview,.image-box img.image-preview{cursor:zoom-in}
+    /* Tambahan spesifikasi: klik foto untuk preview, tombol khusus untuk mengganti */
+    .page2-body .photo-card-img-container:has(img.image-preview[style*="display: block"]) .upload-controls { display: none !important; }
+    .page2-body .photo-card-img-container .btn-remove { display: none !important; }
+    .page2-body .photo-card-img-container img.image-preview { cursor: zoom-in; }
+    .page2-body .photo-preview-only {
+        position:absolute; top:9px; right:9px; z-index:5;
+        display:none; align-items:center; justify-content:center; gap:5px;
+        padding:7px 11px; border:1px solid rgba(255,255,255,.9);
+        border-radius:18px; background:rgba(35,29,22,.82); color:#fff; cursor:pointer;
+        box-shadow:0 2px 7px rgba(0,0,0,.2); font-size:11px; font-weight:600;
+        white-space:nowrap;
+    }
+    .page2-body .photo-card-img-container.has-image .photo-preview-only { display:flex; }
+    .page2-body .photo-card-img-container .btn-ctrl { font-size:10px; padding:7px 12px; }
+
     .photo-card-img-container.paste-ready{outline:2px dashed #6b8e23;outline-offset:-4px}
 
     .hidden-input { display: none; }
@@ -2068,7 +2083,7 @@
                                             <tr>
                                                 <td class="signature-space"></td>
                                                 <td class="signature-space"><img src="./erry.png" alt="TTD Erry K.M" class="signature-img"></td>
-                                                <td class="signature-space"></td>
+                                                <td class="signature-space"><img src="./syarief.png" alt="TTD A. Syarief" class="signature-img"></td>
                                                 <td class="signature-space"><img src="./maman.png" alt="TTD Rahman. H" class="signature-img"></td>
                                                 <td class="signature-space"></td>
                                             </tr>
@@ -2674,6 +2689,8 @@
             const root = document.getElementById('pdf-wrapper');
             if (!root) return;
             root.querySelectorAll('.image-preview').forEach(img => {
+                // Preview umum tetap berlaku di halaman lain; halaman tambahan memakai kontrol khusus.
+                if (img.closest('.page2-body')) return;
                 img.addEventListener('click', () => {
                     if (img.style.display !== 'none' && img.src) openImagePreview(img.src);
                 });
@@ -2682,8 +2699,9 @@
                 const img = container.querySelector('#preview-gambar-produk');
                 const fileInput = container.querySelector('#input-gambar-produk');
                 if (!img || !fileInput) return;
+                // Gambar produk utama tetap membuka preview seperti perilaku sebelumnya.
                 container.addEventListener('click', e => {
-                    if (e.target === img && img.style.display !== 'none') openImagePreview(img.src);
+                    if (e.target === img && img.style.display !== 'none' && img.src) openImagePreview(img.src);
                 });
                 container.addEventListener('paste', e => {
                     const item = [...(e.clipboardData?.items || [])].find(x => x.kind === 'file' && x.type.startsWith('image/'));
@@ -2700,6 +2718,28 @@
                 const img = container.querySelector('img.image-preview');
                 const fileInput = container.querySelector('input[type="file"]');
                 if (!img || !fileInput) return;
+                if (container.closest('.page2-body')) {
+                    const previewButton = document.createElement('button');
+                    previewButton.type = 'button';
+                    previewButton.className = 'photo-preview-only';
+                    previewButton.title = 'Ganti gambar';
+                    previewButton.setAttribute('aria-label', 'Ganti gambar');
+                    previewButton.innerHTML = '<span aria-hidden="true">&#8635;</span> Ganti Gambar';
+                    previewButton.addEventListener('click', e => {
+                        e.preventDefault(); e.stopPropagation();
+                        fileInput.click();
+                    });
+                    container.appendChild(previewButton);
+                    const syncImageState = () => {
+                        const hasImage = img.style.display !== 'none' && !!img.getAttribute('src');
+                        container.classList.toggle('has-image', hasImage);
+                        const uploadButton = container.querySelector('.btn-ctrl');
+                        if (uploadButton && !hasImage) uploadButton.textContent = '+ Tambahkan Gambar';
+                    };
+                    new MutationObserver(syncImageState).observe(img, { attributes: true, attributeFilter: ['src', 'style'] });
+                    syncImageState();
+                    fileInput.addEventListener('change', () => setTimeout(syncImageState, 0));
+                }
                 container.addEventListener('dragover', e => { e.preventDefault(); container.classList.add('paste-ready'); });
                 container.addEventListener('dragleave', () => container.classList.remove('paste-ready'));
                 container.addEventListener('drop', e => {
@@ -2707,9 +2747,13 @@
                     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
                     if (file && file.type.startsWith('image/')) applyImageFile(file, img.id, fileInput.id.replace('input-', 'btn-up-'), fileInput.id.replace('input-', 'btn-rm-'), false, fileInput.id);
                 });
-                container.addEventListener('click', e => {
-                    if (e.target === img && img.style.display !== 'none') openImagePreview(img.src);
-                });
+                if (container.closest('.page2-body')) {
+                    container.addEventListener('click', e => {
+                        if (e.target === img && img.style.display !== 'none' && img.src) {
+                            e.preventDefault(); e.stopPropagation(); openImagePreview(img.src);
+                        }
+                    });
+                }
             });
             document.addEventListener('paste', e => {
                 const target = e.target;
@@ -2981,8 +3025,11 @@
                     const pageEl = pages[i];
                     const canvas = await html2canvasFn(pageEl, {
                         scale: 2,
+                        // Jangan izinkan gambar lintas-origin menodai canvas.
+                        // Gambar yang tidak memiliki izin CORS akan dilewati html2canvas,
+                        // sehingga canvas tetap aman diekspor menjadi PDF.
                         useCORS: true,
-                        allowTaint: true,
+                        allowTaint: false,
                         backgroundColor: '#ffffff',
                         logging: false,
                         width: 794,
