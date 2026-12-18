@@ -700,7 +700,6 @@
         border-right: 1px solid #d8d1c2;
     }
 
-
     /* Kolom berat berbentuk tabel agar sejajar dan proporsional */
     .weight-cell { padding: 0 !important; }
     .weight-table {
@@ -859,10 +858,24 @@
     .approval-table { width: 100%; border-collapse: collapse; text-align: center; flex: 1; table-layout: fixed; }
     .approval-table th, .approval-table td { border: 1px solid #d8d1c2; padding: 2px; font-size: 9px; vertical-align: middle; }
     .approval-table th { background-color: #f9f8f2; font-weight: 700; color: #6e6355; }
-    .signature-space { height: 52px; }
+    .signature-space {
+        height: 52px;
+        padding: 2px 4px !important;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .signature-img {
+        max-height: 44px;
+        max-width: 90%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: inline-block;
+        vertical-align: middle;
+    }
     .approval-footer { font-weight: 700; font-size: 9px; line-height: 1.2; background-color: #f9f8f2; padding: 4px 8px; display: flex; align-items: center; gap: 6px; color: #6e6355; border-top: 1px solid #d8d1c2; flex-shrink: 0; }
 
-    /* HALAMAN 2 */
+    /* HALAMAN 2 (PROPORSIONAL) */
     .page2-body { 
         flex: 1; 
         display: flex; 
@@ -872,16 +885,66 @@
         border-right: 1px solid #d8d1c2;
         border-bottom: 1px solid #d8d1c2;
     }
-    .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: 1px solid #d8d1c2; flex-shrink: 0; }
-    .grid-2-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; flex: 1; min-height: 0; }
+    .grid-3-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        border-bottom: 1px solid #d8d1c2;
+        flex: 1;
+        min-height: 0;
+    }
+    .grid-2-col {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0;
+        flex: 1;
+        min-height: 0;
+    }
 
-    .photo-card { border-right: 1px solid #d8d1c2; display: flex; flex-direction: column; background-color: #ffffff; position: relative; min-height: 0; }
+    .photo-card {
+        border-right: 1px solid #d8d1c2;
+        display: flex;
+        flex-direction: column;
+        background-color: #ffffff;
+        position: relative;
+        min-height: 0;
+    }
     .photo-card:last-child { border-right: none; }
-    .photo-card-img-container { height: 92px; position: relative; display: flex; align-items: center; justify-content: center; background-color: #f9f8f2; border-bottom: 1px solid #d8d1c2; padding: 3px; overflow: hidden; }
+    .photo-card-img-container {
+        flex: 1;
+        min-height: 155px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f9f8f2;
+        border-bottom: 1px solid #d8d1c2;
+        padding: 4px;
+        overflow: hidden;
+    }
     .stacking-card { flex: 1; min-height: 0; }
-    .photo-card-img-container.tall { height: 100%; min-height: 92px; flex: 1; }
-    .photo-card-desc { padding: 2px 4px; display: flex; align-items: center; background: #ffffff; flex-shrink: 0; }
-    .photo-card-desc input { width: 100%; border: none; outline: none; font-size: 9.5px; line-height: 1.25; color: #2b2115; background: transparent; padding: 1px 4px; }
+    .photo-card-img-container.tall {
+        flex: 1;
+        min-height: 155px;
+        height: auto;
+    }
+    .photo-card-desc {
+        padding: 3px 6px;
+        display: flex;
+        align-items: center;
+        background: #ffffff;
+        flex-shrink: 0;
+    }
+    .photo-card-desc input {
+        width: 100%;
+        border: none;
+        outline: none;
+        font-size: 9.5px;
+        line-height: 1.25;
+        color: #2b2115;
+        background: transparent;
+        padding: 2px 4px;
+    }
 
     .photo-card-img-container img.image-preview,.image-box img.image-preview{cursor:zoom-in}
     .photo-card-img-container.paste-ready{outline:2px dashed #6b8e23;outline-offset:-4px}
@@ -1262,10 +1325,14 @@
     body.printing-a4 .grid-3-col {
         display: grid !important;
         grid-template-columns: repeat(3, 1fr) !important;
+        flex: 1 !important;
+        min-height: 0 !important;
     }
     body.printing-a4 .grid-2-col {
         display: grid !important;
         grid-template-columns: repeat(2, 1fr) !important;
+        flex: 1 !important;
+        min-height: 0 !important;
     }
     body.printing-a4 .photo-card {
         border-right: 1px solid #d8d1c2 !important;
@@ -1275,11 +1342,13 @@
         border-right: none !important;
     }
     body.printing-a4 .photo-card-img-container {
-        height: 92px !important;
+        height: auto !important;
+        min-height: 155px !important;
+        flex: 1 !important;
     }
     body.printing-a4 .photo-card-img-container.tall {
         height: auto !important;
-        min-height: 92px !important;
+        min-height: 155px !important;
         flex: 1 !important;
     }
     body.printing-a4 .photo-card-desc input {
@@ -1421,10 +1490,14 @@
         .grid-3-col {
             display: grid !important;
             grid-template-columns: repeat(3, 1fr) !important;
+            flex: 1 !important;
+            min-height: 0 !important;
         }
         .grid-2-col {
             display: grid !important;
             grid-template-columns: repeat(2, 1fr) !important;
+            flex: 1 !important;
+            min-height: 0 !important;
         }
         .photo-card {
             border-right: 1px solid #d8d1c2 !important;
@@ -1434,10 +1507,14 @@
             border-right: none !important;
         }
         .photo-card-img-container {
-            height: 108px !important;
+            height: auto !important;
+            min-height: 155px !important;
+            flex: 1 !important;
         }
         .photo-card-img-container.tall {
-            height: 100% !important;
+            height: auto !important;
+            min-height: 155px !important;
+            flex: 1 !important;
         }
         input {
             border: none !important;
@@ -1450,9 +1527,7 @@
     }
 
     /* =====================================================================
-       MODE KHUSUS HP ANDROID (< 960px):
-       Form input bertumpuk & besar agar 100% terbaca jelas & mudah diketik,
-       sekaligus bisa beralih ke "Pratinjau Lembar A4" atau langsung Download PDF.
+       MODE KHUSUS HP ANDROID (< 960px)
        ===================================================================== */
     .mobile-view-switch {
         display: none;
@@ -1561,7 +1636,7 @@
             display: none;
         }
 
-        /* DEFAULT MODE MOBILE: FORM RESPONSIF PENUH LAYAR HP (MUDAH DIBACA & DIKETIK) */
+        /* DEFAULT MODE MOBILE: FORM RESPONSIF PENUH LAYAR HP */
         body:not(.mobile-a4-preview):not(.printing-a4) .pdf-scale-viewport {
             overflow: visible !important;
             height: auto !important;
@@ -1991,7 +2066,11 @@
                                         </thead>
                                         <tbody>
                                             <tr>
-                                                <td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td><td class="signature-space"></td>
+                                                <td class="signature-space"></td>
+                                                <td class="signature-space"><img src="./erry.png" alt="TTD Erry K.M" class="signature-img"></td>
+                                                <td class="signature-space"></td>
+                                                <td class="signature-space"><img src="./maman.png" alt="TTD Rahman. H" class="signature-img"></td>
+                                                <td class="signature-space"></td>
                                             </tr>
                                             <tr>
                                                 <td><input type="text" id="appr-qc" placeholder="Nama" style="text-align: center; width: 100%; border: none;"></td>
@@ -2236,6 +2315,14 @@
 
     <script>
         const LOGO_FILE = './HFI logo.png';
+
+        function getTodayDateString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
 
         function handleBrandLogoError(imgEl) {
             imgEl.style.display = 'none';
@@ -2538,6 +2625,11 @@
             initDrawingDropAndPaste();
             initWeightCalculation();
             initSpecificationImageInteractions();
+
+            const approvalDateInput = document.getElementById('approval-date');
+            if (approvalDateInput && !approvalDateInput.value) {
+                approvalDateInput.value = getTodayDateString();
+            }
 
             try {
                 await initDB();
@@ -2937,7 +3029,7 @@
             document.getElementById('appr-mgr').value = 'Erry K.M';
             document.getElementById('appr-rd').value = 'A. Syarief';
             document.getElementById('appr-qa').value = 'Rahman. H';
-            document.getElementById('approval-date').value = '';
+            document.getElementById('approval-date').value = getTodayDateString();
 
             page2ImageKeys.forEach(item => {
                 removeImage(item.imgId, item.btnUpId, item.btnRmId, item.inputId);
