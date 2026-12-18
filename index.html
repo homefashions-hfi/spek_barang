@@ -1836,6 +1836,45 @@
             text-align: center;
         }
     }
+
+    /* Gambar upload memenuhi frame; bagian tepi foto dapat terpotong proporsional. */
+    #box-gambar-produk {
+        padding: 0 !important;
+        position: relative;
+        overflow: hidden;
+    }
+    #box-gambar-produk img.image-preview {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: cover !important;
+        border-radius: 0 !important;
+        z-index: 1;
+    }
+    #box-gambar-produk .upload-controls {
+        z-index: 2;
+        padding: 4px 7px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.78);
+        backdrop-filter: blur(3px);
+    }
+    .photo-card-img-container {
+        padding: 0 !important;
+    }
+    .photo-card-img-container img.image-preview {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: cover !important;
+        border-radius: 0 !important;
+    }
+
 </style>
 </head>
 <body>
