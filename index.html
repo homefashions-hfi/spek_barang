@@ -793,6 +793,40 @@
     .drawing-preview-wrapper { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; transition: transform 0.2s ease; }
     .drawing-preview { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
 
+    /* Container tetap penuh; gambar mengikuti rasio intrinsiknya (tidak dipaksa 100% x 100%). */
+    #box-spek-drawing {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #box-spek-drawing #drawing-wrapper {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: none;
+        overflow: hidden;
+    }
+    #box-spek-drawing #preview-spek-drawing {
+        display: none;
+        width: auto !important;
+        height: auto !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        object-position: center;
+        flex: 0 1 auto;
+    }
+    #box-spek-drawing #preview-spek-drawing[src] {
+        display: block;
+    }
+
     .drawing-controls { 
         position: absolute; 
         top: 10px; 
@@ -1322,11 +1356,12 @@
         height: 100% !important;
     }
     body.printing-a4 .drawing-preview {
-        width: 100% !important;
-        height: 100% !important;
+        width: auto !important;
+        height: auto !important;
         max-width: 100% !important;
         max-height: 100% !important;
         object-fit: contain !important;
+        object-position: center !important;
     }
     body.printing-a4 .bottom-section {
         display: grid !important;
@@ -1487,11 +1522,12 @@
             transform: scale(1) !important;
         }
         .drawing-preview {
-            width: 100% !important;
-            height: 100% !important;
+            width: auto !important;
+            height: auto !important;
             max-width: 100% !important;
             max-height: 100% !important;
             object-fit: contain !important;
+            object-position: center !important;
         }
         .bottom-section {
             display: grid !important;
@@ -3010,94 +3046,123 @@
 
         async function downloadPDF() {
             const btnPdf = document.getElementById('btn-export-pdf');
-            const wrapper = document.getElementById('pdf-wrapper');
-            const pages = Array.from(wrapper.querySelectorAll('.document-container'));
-
-            if (btnPdf) {
-                btnPdf.innerText = '⏳ Mengunduh PDF...';
-                btnPdf.disabled = true;
-            }
-
-            const state = prepareA4PrintState();
-            const viewport = document.getElementById('pdf-scale-viewport');
-            const prevViewportHeight = viewport ? viewport.style.height : '';
-            if (viewport) viewport.style.height = 'auto';
-
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-            }
-            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 180)));
-
-            const kodeBarang = document.getElementById('input-kode-barang').value.trim() || 'TanpaKode';
-            const namaBarang = document.getElementById('input-nama-barang').value.trim() || 'Sampel';
-            const now = new Date();
-            const tglUnduh = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            const filename = `${kodeBarang}_${namaBarang}_${tglUnduh}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
-
+            const originalText = btnPdf ? btnPdf.innerText : '';
+            let printState = null;
             let inputReplacements = [];
+
             try {
+                const wrapper = document.getElementById('pdf-wrapper');
+                const pages = wrapper ? Array.from(wrapper.querySelectorAll('.document-container')) : [];
+                if (!wrapper || !pages.length) throw new Error('Halaman dokumen PDF tidak ditemukan.');
+                if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+                    throw new Error('Library PDF belum selesai dimuat. Periksa koneksi internet lalu coba lagi.');
+                }
+
+                if (btnPdf) {
+                    btnPdf.disabled = true;
+                    btnPdf.innerText = '⏳ Membuat PDF...';
+                }
+
+                printState = prepareA4PrintState();
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+                const visibleImages = Array.from(wrapper.querySelectorAll('img'))
+                    .filter(img => img.getClientRects().length && getComputedStyle(img).display !== 'none');
+
+                await Promise.all(visibleImages.map(img => {
+                    if (img.complete && img.naturalWidth > 0) {
+                        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+                    }
+                    return new Promise(resolve => {
+                        const done = () => resolve();
+                        img.addEventListener('load', done, { once: true });
+                        img.addEventListener('error', done, { once: true });
+                        setTimeout(done, 8000);
+                    });
+                }));
+
+                await new Promise(resolve =>
+                    requestAnimationFrame(() => requestAnimationFrame(resolve))
+                );
+
                 inputReplacements = convertInputsForCanvas(wrapper);
-                await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 60)));
 
-                const JsPDFCtor =
-                    (window.jspdf && window.jspdf.jsPDF) ||
-                    window.jsPDF ||
-                    (window.html2pdf && window.html2pdf.jsPDF);
-                const html2canvasFn =
-                    window.html2canvas ||
-                    (window.html2pdf && window.html2pdf.html2canvas);
-                if (!JsPDFCtor) {
-                    throw new Error('Library jsPDF tidak tersedia');
-                }
-                if (!html2canvasFn) {
-                    throw new Error('Library html2canvas tidak tersedia');
-                }
-
-                const pdf = new JsPDFCtor({
-                    orientation: 'portrait',
-                    unit: 'mm',
-                    format: 'a4',
-                    compress: true
-                });
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+                const pageWidth = 210;
+                const pageHeight = 297;
 
                 for (let i = 0; i < pages.length; i++) {
-                    const pageEl = pages[i];
-                    const canvas = await html2canvasFn(pageEl, {
+                    if (btnPdf) btnPdf.innerText = `⏳ Membuat PDF ${i + 1}/${pages.length}...`;
+
+                    const page = pages[i];
+                    const canvas = await html2canvas(page, {
                         scale: 2,
-                        // Jangan izinkan gambar lintas-origin menodai canvas.
-                        // Gambar yang tidak memiliki izin CORS akan dilewati html2canvas,
-                        // sehingga canvas tetap aman diekspor menjadi PDF.
+                        backgroundColor: '#ffffff',
                         useCORS: true,
                         allowTaint: false,
-                        backgroundColor: '#ffffff',
+                        imageTimeout: 15000,
                         logging: false,
-                        width: 794,
-                        height: 1122,
-                        windowWidth: 794,
-                        windowHeight: 1122,
+                        removeContainer: true,
                         scrollX: 0,
-                        scrollY: 0
+                        scrollY: 0,
+                        windowWidth: Math.max(document.documentElement.clientWidth, page.scrollWidth),
+                        onclone: clonedDoc => {
+                            clonedDoc.body.classList.add('printing-a4');
+                            const clonedWrapper = clonedDoc.getElementById('drawing-wrapper');
+                            const clonedDrawing = clonedDoc.getElementById('preview-spek-drawing');
+                            if (clonedWrapper) {
+                                clonedWrapper.style.setProperty('transform', 'none', 'important');
+                                clonedWrapper.style.setProperty('width', '100%', 'important');
+                                clonedWrapper.style.setProperty('height', '100%', 'important');
+                            }
+                            if (clonedDrawing) {
+                                clonedDrawing.style.setProperty('width', 'auto', 'important');
+                                clonedDrawing.style.setProperty('height', 'auto', 'important');
+                                clonedDrawing.style.setProperty('max-width', '100%', 'important');
+                                clonedDrawing.style.setProperty('max-height', '100%', 'important');
+                                clonedDrawing.style.setProperty('object-fit', 'contain', 'important');
+                                clonedDrawing.style.setProperty('object-position', 'center', 'important');
+                                clonedDrawing.style.setProperty('flex', '0 1 auto', 'important');
+                            }
+                        }
                     });
 
-                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
-                    if (i > 0) {
-                        pdf.addPage('a4', 'portrait');
-                    }
-                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                    const imgData = canvas.toDataURL('image/jpeg', 0.94);
+                    const fit = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+                    const renderedWidth = canvas.width * fit;
+                    const renderedHeight = canvas.height * fit;
+                    const offsetX = (pageWidth - renderedWidth) / 2;
+                    const offsetY = (pageHeight - renderedHeight) / 2;
+
+                    if (i > 0) pdf.addPage('a4', 'portrait');
+                    pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderedWidth, renderedHeight, undefined, 'FAST');
                 }
 
-                pdf.save(filename);
-                showToast(`PDF (${filename}) berhasil diunduh!`);
+                const kodeBarang = (document.getElementById('input-kode-barang')?.value || '').trim();
+                const namaBarang = (document.getElementById('input-nama-barang')?.value || '').trim();
+                const sanitizeFilePart = value => value
+                    .replace(/[\\/:*?"<>|]+/g, '-')
+                    .replace(/\s+/g, '_')
+                    .replace(/_+/g, '_')
+                    .replace(/^[_\-.]+|[_\-.]+$/g, '');
+                const fileParts = [sanitizeFilePart(kodeBarang), sanitizeFilePart(namaBarang)].filter(Boolean);
+                const fileName = fileParts.length ? fileParts.join('_') : 'Spesifikasi_Sampel';
+                pdf.save(`${fileName}.pdf`);
+                showToast('PDF berhasil dibuat dan diunduh.');
             } catch (err) {
-                console.error('Error generating PDF:', err);
-                showToast('Gagal memproses file PDF: ' + (err && err.message ? err.message : 'Error'), true);
+                console.error('Gagal membuat PDF:', err);
+                let message = err?.message || 'Terjadi kesalahan saat membuat PDF.';
+                if (/tainted|SecurityError|toDataURL/i.test(message)) {
+                    message = 'Ada gambar dari sumber lain yang tidak mengizinkan ekspor. Pastikan gambar menggunakan data lokal atau server yang mendukung CORS.';
+                }
+                showToast('Gagal mengunduh PDF: ' + message, true);
             } finally {
                 restoreInputsAfterCanvas(inputReplacements);
-                if (viewport) viewport.style.height = prevViewportHeight;
-                restoreA4PrintState(state);
+                restoreA4PrintState(printState);
                 if (btnPdf) {
-                    btnPdf.innerText = '📥 Download PDF';
                     btnPdf.disabled = false;
+                    btnPdf.innerText = originalText || '📥 Download PDF';
                 }
             }
         }
